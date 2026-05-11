@@ -17,4 +17,5 @@ dependencies = [
     "pydantic>=2.13.2",
     "pypdf>=6.10.2",
     "python-dotenv>=1.2.2",
+    "rich>=15.0.0",
 ]
