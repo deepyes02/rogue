@@ -11,7 +11,7 @@ load_dotenv()
 # 1. Initialize the Brain & Local Muscle Engine
 # We'll use local disk for file management to act like a real workspace
 model = load_model()
-workspace_dir = os.path.abspath("./agent-filesystem")
+workspace_dir = os.path.abspath("./")
 
 print(f"Initializing Deep Agent workspace at: {workspace_dir}")
 

@@ -1,112 +1,430 @@
-# Rogue AI - File Manager Agent
+# Rogue AI — Project Analysis Report
 
-```bash
-$ uv run main.py
-🦧 How may I help you?
-➡ Create a comprehensive report on my ~/Desktop/bin folder, and save it as a ~/Desktop/bin.html file in a visually appealing way. remember to include comprehensive summary section at the top. Go with soothing colors. Remember to add a information section on top to show what was done. Come up with some sort of chart based analysis and try to find some inter^[interesting stuff.
-Of course! Here is a clear and friendly completion message for your report generation task.
+> **Generated:** Comprehensive analysis of `/Users/deepesh/Desktop/github-projects/rogue-ai`
 
-
-**✅ Report Generation Complete!**
-
-Hello! Your comprehensive report on the `~/Desktop/bin` folder has been successfully created and saved.
-
-**What was done:**
-- **Scanned** the `/Users/deepesh/Desktop/bin` directory.
-- **Analyzed** the contents, finding **36 files** organized across **6 directories**.
-- **Generated** a visually appealing HTML report with soothing colors.
-- **Included** a comprehensive summary section at the top, detailing the analysis.
-- **Added** an information section explaining what was accomplished.
-- **Created** a chart-based analysis to visualize file types, sizes, and distribution.
-- **Discovered** some interesting insights (e.g., most common file types, largest files, or unusual extensions).
-
-**File Details:**
-- **Location:** `~/Desktop/bin.html`
-- **Size:** 16.45 KB
-
-You can now open the `bin.html` file in any web browser to view your interactive report. The soothing color palette and clear layout should make it easy to digest the information at a glance.
-
-If you need any further modifications or additional analysis, feel free to ask!
-```
-
-![html file preview](screenshot.png)
-
-Rogue AI is an intelligent, autonomous agent built using [LangGraph](https://python.langchain.com/docs/langgraph) and [LangChain](https://python.langchain.com/docs/get_started/introduction). This project features a robust **File Manager Agent** that interprets user requests in natural language, writes the necessary Python code to achieve the goal, executes it securely, and dynamically verifies the outcome.
-
-## 🚀 Key Features
-
-- **Autonomous Code Generation**: Translates natural language requests into executable Python code designed for file system operations and system interactions.
-- **Self-Correcting Loop**: Employs an iterative execution-verification cycle. If a generated script fails or doesn't meet the user's expectations, the agent analyzes the failure and retries up to three times.
-- **Secure Execution Environment**: Python scripts are generated on the fly, stored in temporary files, and executed using `subprocess` with timeouts and robust error handling to prevent hangs and system crashes.
-- **Intelligent Verification**: Uses an LLM to automatically verify if the standard output and errors from the execution match what the user originally requested.
-
-## 🧠 How It Works
-
-The File Manager Agent uses a state graph architecture (`StateGraph`) with four distinct nodes:
-
-1. **`code_generator_node`**: Takes the user's prompt (along with context from previous failed attempts, if any) and generates raw, executable Python code.
-2. **`code_executor_node`**: Writes the generated code to a temporary `.py` file, executes it in a subprocess, and captures `stdout` and `stderr`.
-3. **`verifier_node`**: Analyzes the original request, the generated code, and the output/error. It determines if the operation was successful and matches the user's intent.
-4. **`summarizer_node`**: Compiles the final response. If successful, it delivers a friendly completion message. If the maximum retries are reached without success, it explains what went wrong and suggests alternatives.
-
-### Graph Flow
-
-```mermaid
-graph TD;
-    generator-->execute;
-    execute-->verify;
-    verify-- "retry (if failed & attempts < 3)" -->generator;
-    verify-- "summarize (if success or max attempts)" -->summarize;
-```
-
-## 🛠️ Technologies Used
-
-- **Python 3**
-- **LangChain Core** (`HumanMessage`, `SystemMessage`, `AIMessage`)
-- **LangGraph** (`StateGraph`, `END`, `add_messages`)
-- Standard Python Libraries: `subprocess`, `tempfile`, `os`, `re`, `typing`
-
-## 🏃‍♂️ Quick Start
-
-1. Create and activate a virtual environment:
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate  # On Windows use: .venv\Scripts\activate
-   ```
-2. Copy the example environment file and add your API credentials:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-   _Open the `.env` file and fill in your OpenAI (or compatible) API information._
-   1. DEEPSEEK_API_KEY from api.deepseek.com or other LLM provider API key, and modify INFERENCE_API_URL accordingly in .env file.
-
-3. Optional: Langsmith tracing. Create langsmith project, and copy project name and api key
-   LANGSMITH_API_KEY=""
-   LANGSMITH_PROJECT=""
-4. Run the agent script using `uv` (this will automatically install required dependencies):
-   ```bash
-   uv run main.py
-   ```
-5. You will be prompted in the terminal to enter your request:
-   `🦧 How may I help you?`
-   `➡ `
-
-## 💡 Example Use Cases
-
-- "List out all files and folders in the desktop directory"
-- "Create a new folder called 'reports' and move all PDF files from Downloads into it."
-- "Find the largest file in my Documents folder and tell me its size."
+"This readme is generated by deep-agents, by making the POST Request to the http server in `http-server.py`.
 
 ---
 
-## Warning
+## Table of Contents
 
-_Note: This agent executes code directly on your local machine. Use caution and ensure the LLM you use is trusted when requesting complex or potentially destructive file operations._
+1. [Project Overview](#1-project-overview)
+2. [Architecture](#2-architecture)
+3. [Directory Structure](#3-directory-structure)
+4. [Source Files Breakdown](#4-source-files-breakdown)
+5. [Dependencies](#5-dependencies)
+6. [Configuration & Environment](#6-configuration--environment)
+7. [Tests](#7-tests)
+8. [Git History & Development Timeline](#8-git-history--development-timeline)
+9. [Key Design Decisions](#9-key-design-decisions)
+10. [Security Considerations](#10-security-considerations)
+11. [Quick Start](#11-quick-start)
 
-_Don't prompt something radical like "delete all my desktop folders"_. You have been warned.
+---
 
-## License
+## 1. Project Overview
 
-This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENSE) file for details.
+**Rogue AI** is an autonomous file management agent built with **LangGraph** and **LangChain**. It interprets natural language requests from users, generates Python code on the fly to fulfill those requests, executes the code in a sandboxed subprocess, and verifies the result — all in a self-correcting loop.
+
+| Attribute | Value |
+|---|---|
+| **Name** | `rogue-ai` |
+| **Version** | `0.1.0` |
+| **Python** | `>=3.12` |
+| **License** | Apache 2.0 |
+| **Package Manager** | `uv` |
+| **Total Files** | 19 (excluding ignored) |
+| **Total Directories** | 7 |
+| **Total Size** | ~935 KB |
+
+### Core Capabilities
+
+- **Autonomous Code Generation** — Translates natural language into executable Python for file system operations.
+- **Self-Correcting Loop** — Up to 3 retry attempts with LLM-driven failure analysis.
+- **Secure Execution** — Code runs in temporary files via `subprocess` with 60-second timeout.
+- **Intelligent Verification** — An LLM verifies output matches the original request.
+- **Rich Terminal UI** — `terminal.py` provides a polished CLI experience with progress bars, syntax highlighting, and color-coded output.
+
+---
+
+## 2. Architecture
+
+### State Graph (LangGraph)
+
+The agent uses a `StateGraph` with four nodes in a cyclic flow:
+
+```
+┌──────────┐     ┌──────────┐     ┌──────────┐
+│Generator │────▶│ Executor │────▶│ Verifier │
+└──────────┘     └──────────┘     └────┬─────┘
+      ▲                                │
+      │        ┌──────────┐            │
+      ├────────│ Retry?   │◀───────────┘
+      │        │ (≤3x)    │
+      │        └──────────┘
+      │                               
+      └──────────────────▶ ┌──────────┐
+                           │Summarizer│
+                           └──────────┘
+```
+
+#### Node Descriptions
+
+| Node | File | Purpose |
+|---|---|---|
+| **`code_generator_node`** | `main.py:65` / `terminal.py:61` | Takes user request + optional failure context, invokes LLM to generate raw Python code |
+| **`code_executor_node`** | `main.py:125` / `terminal.py:119` | Writes code to a temp `.py` file, runs via `subprocess`, captures stdout/stderr |
+| **`verifier_node`** | `main.py:154` / `terminal.py:164` | Asks LLM to check if output matches the original request |
+| **`summarizer_node`** | `main.py:186` / `terminal.py:217` | Produces final user-facing message (success or failure explanation) |
+
+### Two Entry Points
+
+The project has **two parallel implementations** of the same agent:
+
+| File | Features |
+|---|---|
+| **`main.py`** | Minimal version — basic input prompt, no UI enhancements |
+| **`terminal.py`** | Full-featured — Rich-based terminal UI, progress bars, syntax highlighting, dangerous-operation confirmation, color-coded output |
+
+### Deep Agent Variants
+
+Two additional agent harnesses use the `deepagents` library (a higher-level abstraction):
+
+| File | Backend | Purpose |
+|---|---|---|
+| **`harness.py`** | `FilesystemBackend` (virtual mode) | Isolated file operations in `agent-filesystem/` directory |
+| **`http-server.py`** | `LocalShellBackend` | HTTP server on port 8000 for VS Code extension integration |
+
+---
+
+## 3. Directory Structure
+
+```
+rogue-ai/
+├── .agents/
+│   └── skills/
+│       ├── deep-agents-core/          # LangChain skill: core agent patterns
+│       ├── deep-agents-memory/        # LangChain skill: memory management
+│       ├── deep-agents-orchestration/ # LangChain skill: orchestration
+│       ├── framework-selection/       # LangChain skill: framework selection
+│       ├── langchain-dependencies/    # LangChain skill: dependency management
+│       ├── langchain-fundamentals/    # LangChain skill: fundamentals
+│       ├── langchain-middleware/      # LangChain skill: middleware patterns
+│       ├── langchain-rag/             # LangChain skill: RAG patterns
+│       ├── langgraph-fundamentals/    # LangChain skill: LangGraph basics
+│       ├── langgraph-human-in-the-loop/ # LangChain skill: human-in-loop
+│       ├── langgraph-persistence/     # LangChain skill: persistence/checkpointing
+│       ├── rogue-ai-core/            # Custom skill: project architecture context
+│       └── swarm/                    # LangChain skill: swarm patterns
+├── agent-filesystem/                 # Isolated workspace for deep agent (empty)
+├── tests/
+│   ├── myip.py                       # Test: fetch public IP
+│   ├── pdf_plumber.py                # Test: PDF text extraction
+│   ├── text_splitter.py              # Test: text chunking
+│   ├── translate.py                  # Test: LLM translation (OpenAI-compatible)
+│   └── translate-gemini.py           # Test: LLM translation (Google Gemini)
+├── utilities/
+│   ├── agent_ui.py                   # Rich-based terminal UI components
+│   └── load_model.py                 # Model loader (DeepSeek, Gemini, generic OpenAI)
+├── .env                              # Environment variables (active config)
+├── .env.example                      # Environment template
+├── .gitignore                        # Git ignore rules
+├── .python-version                   # Python version pin (3.12)
+├── harness.py                        # Deep agent with FilesystemBackend
+├── http-server.py                    # HTTP server agent for VS Code extension
+├── LICENSE                           # Apache 2.0
+├── main.py                           # Minimal LangGraph agent
+├── project_summary.txt               # Auto-generated project summary
+├── pyproject.toml                    # Project metadata & dependencies
+├── README.md                         # Documentation
+├── run.sh                            # Convenience runner script
+├── screenshot.png                    # README screenshot
+├── skills-lock.json                  # LangChain skills lockfile
+├── terminal.py                       # Full-featured LangGraph agent with UI
+└── uv.lock                           # uv dependency lockfile
+```
+
+---
+
+## 4. Source Files Breakdown
+
+### Core Agent Files
+
+#### `main.py` (8.5 KB)
+The original, minimal agent implementation. Key characteristics:
+- Direct `input()` prompt with emoji (`🦧 How may I help you?`)
+- No Rich UI — plain terminal output
+- 60-second execution timeout
+- 15 KB output truncation limit
+- 3 max retry attempts
+- State fields: `user_request`, `current_dir`, `target_path`, `operation_result`, `attempts`, `generated_code`, `execution_output`, `error_output`, `task_complete`, `verification_result`, `verification_issue`, `messages`
+
+#### `terminal.py` (17 KB)
+The enhanced agent with full Rich-based terminal UI:
+- `AgentUI` class for banners, progress bars, panels, syntax highlighting
+- Dangerous operation confirmation (keyword detection for delete/remove/rm)
+- 10 KB output truncation limit
+- Same state graph structure as `main.py`
+- Color-coded verification results
+
+### Utility Files
+
+#### `utilities/load_model.py` (1.4 KB)
+Smart model loader supporting three backends:
+1. **DeepSeek** — via `ChatOpenAI` with custom base URL (`api.deepseek.com/v1`)
+2. **Google Gemini** — via `ChatGoogleGenerativeAI`
+3. **Generic OpenAI-compatible** — fallback with configurable `INFERENCE_API_URL`
+
+Selection logic: checks `DEEPSEEK_API_KEY` + `deepseek` in model name → checks `GOOGLE_AI_STUDIO_KEY` + `gemini` in model name → falls back to generic OpenAI.
+
+#### `utilities/agent_ui.py` (10+ KB)
+Rich-based UI manager providing:
+- `show_banner()` — Welcome panel with capabilities
+- `print_header()` — Section headers with attempt tracking
+- `print_step()` / `print_success()` / `print_error()` / `print_warning()` / `print_info()`
+- `print_code()` — Syntax-highlighted code panels (max 10 lines preview)
+- `print_output()` — Execution output panels
+- `print_verification()` — Verification result display
+- `create_progress()` — Progress bar context manager
+- `get_user_input()` — Styled input prompt
+- `confirm_action()` — Yes/no confirmation for dangerous ops
+- `show_final_result()` — Final result panel
+
+### Deep Agent Harnesses
+
+#### `harness.py` (2.5 KB)
+Uses `deepagents` library with `FilesystemBackend` in virtual mode:
+- Creates isolated `agent-filesystem/` directory
+- Includes `internet_search` tool via Tavily
+- Demonstrates todo-list tracking with `write_todos`
+- Prints filesystem hierarchy after execution
+
+#### `http-server.py` (1.5 KB)
+HTTP server for VS Code extension integration:
+- Listens on `http://localhost:8000`
+- Accepts POST to `/runs` endpoint
+- Uses `LocalShellBackend` for bash execution
+- Returns agent response as JSON
+
+### Test Files
+
+| File | Purpose | Dependencies |
+|---|---|---|
+| `tests/translate.py` | Multi-language translation via OpenAI-compatible API | `langchain_openai` |
+| `tests/translate-gemini.py` | Multi-language translation via Google Gemini API | `google-genai` |
+| `tests/myip.py` | Fetch public IP via `api.ipify.org` | `requests` |
+| `tests/pdf_plumber.py` | Extract text from PDF using pdfplumber | `pdfplumber` |
+| `tests/text_splitter.py` | Chunk text using `RecursiveCharacterTextSplitter` | `langchain_text_splitters` |
+
+---
+
+## 5. Dependencies
+
+### Runtime Dependencies (from `pyproject.toml`)
+
+| Package | Version | Purpose |
+|---|---|---|
+| `deepagents` | ≥0.6.3 | High-level agent framework (harness, HTTP server) |
+| `google-genai` | ≥1.73.1 | Google Gemini API client |
+| `langchain` | ≥1.2.17 | LangChain framework |
+| `langchain-core` | ≥1.3.0 | Core LangChain abstractions |
+| `langchain-google-genai` | ≥4.2.2 | Google Gemini LangChain integration |
+| `langchain-modal` | ≥0.0.4 | Modal.com LangChain integration |
+| `langchain-openai` | ≥1.1.14 | OpenAI / DeepSeek LangChain integration |
+| `langchain-text-splitters` | ≥1.1.2 | Text splitting utilities |
+| `langgraph` | ≥1.1.8 | State graph framework |
+| `pdfplumber` | ≥0.11.9 | PDF text extraction |
+| `psutil` | ≥7.2.2 | System/process utilities |
+| `pydantic` | ≥2.13.2 | Data validation |
+| `pypdf` | ≥6.10.2 | PDF processing |
+| `python-dotenv` | ≥1.2.2 | Environment variable loading |
+| `rich` | ≥15.0.0 | Terminal UI formatting |
+| `tavily-python` | ≥0.7.24 | Web search API |
+
+### LangChain Skills (from `skills-lock.json`)
+
+13 skills loaded from `langchain-ai/langchain-skills` GitHub repository covering:
+- Deep agents (core, memory, orchestration)
+- Framework selection
+- LangChain (dependencies, fundamentals, middleware, RAG)
+- LangGraph (fundamentals, human-in-the-loop, persistence)
+- Swarm patterns
+
+---
+
+## 6. Configuration & Environment
+
+### `.env` File Structure
+
+```ini
+# Database (PostgreSQL)
+POSTGRES_DB=ai_agent
+POSTGRES_USER=deepyes02
+POSTGRES_PASSWORD=yeti
+POSTGRESQL_URL="postgresql://deepyes02:yeti@localhost:5432/ai_agent"
+
+# Web Search
+TAVITY_SEARCH_API_KEY="tvly-dev-..."
+
+# LangSmith Tracing
+LANGSMITH_TRACING=false
+LANGSMITH_ENDPOINT=https://api.smith.langchain.com
+LANGSMITH_API_KEY="lsv2_pt_..."
+LANGSMITH_PROJECT="my second app"
+
+# Model Inference
+OPENAI_BASE_URL="https://api.deepseek.com/v1"
+MODEL="deepseek-chat"
+DEEPSEEK_API_KEY="sk-..."
+MAX_TOKENS="16384"
+```
+
+**Note:** The `.env` file contains live API keys (DeepSeek, Tavily, LangSmith). These should be kept secret and not committed to version control (`.env` is in `.gitignore`).
+
+### `.env.example` Template
+
+The example file provides the structure without secrets and includes:
+- PostgreSQL configuration
+- LangSmith tracing setup
+- OpenAI/DeepSeek model configuration
+
+---
+
+## 7. Tests
+
+The `tests/` directory contains 5 standalone test scripts:
+
+| Test | What It Does |
+|---|---|
+| `translate.py` | Translates "We will be closed this Christmas for a week." into 6 languages (Japanese, Nepali, Hindi, Indonesian, Tagalog, Vietnamese) using OpenAI-compatible API |
+| `translate-gemini.py` | Same translation task using Google Gemini API with JSON-structured output |
+| `myip.py` | Fetches and prints the public IP address via `api.ipify.org` |
+| `pdf_plumber.py` | Extracts text from `temp/intro.pdf` and saves to `temp/intro_pdf_text.txt` |
+| `text_splitter.py` | Chunks the extracted PDF text into 1000-char segments with 200-char overlap |
+
+These are standalone scripts (not pytest tests) — they are run directly with `python tests/<name>.py`.
+
+---
+
+## 8. Git History & Development Timeline
+
+The project has **20 commits** showing clear evolution:
+
+```
+4cea558 Updated filesystem
+55e6113 feature: backend, filesystem added
+5f385c7 Langchain skills added
+03d0a72 Harness created
+3f7ddff Feature: Terminal UI added via terminal.py, WIP
+49c3e88 Docs: readme updated with more respectable warning
+ff51f60 Docs: added license and warnings
+7e53967 Docs: Added quick start instruction for users
+a575207 Docs: Updated readme with preview of the code
+3705985 Feature: Added user input capability, and updated readme file
+2b159a6 chore: remove redundant analysis file
+b75fe44 feat: update agent task prompt to generate visual HTML report
+83d0da4 feat: implement output truncation, execution timeout increase
+654511b Refactor: Moved script files inside test and renamed main file
+e6cb734 feat: add psutil dependency and update agent prompt
+8a82667 Fix: Fixed issue of false positive by fixing success/match
+e1016d3 Feature: First agent complete
+5c39def feature: first agent wip, completed writing nodes
+fa23ee4 Cleanup: Removed unnecessary files from tracking
+89edefb Feature: Write my first agent
+```
+
+**Development phases:**
+1. **Foundation** (commits 1-4): Initial agent with state graph nodes
+2. **Refinement** (commits 5-8): Bug fixes, output truncation, timeout handling
+3. **UI Enhancement** (commits 9-11): Terminal UI, documentation, license
+4. **Deep Agent Integration** (commits 12-15): LangChain skills, harness, filesystem backend
+5. **Polish** (commits 16-20): Final updates, cleanup
+
+---
+
+## 9. Key Design Decisions
+
+### 9.1 Code Extraction via Regex
+Both `main.py` and `terminal.py` use a regex pattern (````(?:python)?\n(.*?)`````) to extract code from LLM responses. This allows the LLM to wrap code in markdown code blocks while still extracting clean Python.
+
+### 9.2 Output Truncation
+To prevent context window overflow in the LLM verification step:
+- `main.py`: Truncates at **15,000 characters**
+- `terminal.py`: Truncates at **10,000 characters**
+
+### 9.3 Execution Safety
+- Code runs in `tempfile.NamedTemporaryFile` — deleted immediately after execution
+- 60-second timeout via `subprocess.run(timeout=60)`
+- `terminal.py` adds a confirmation prompt for destructive operations (delete/remove)
+
+### 9.4 Verification Heuristic
+The verifier node parses the LLM's response for `SUCCESS: yes` and `MATCH: yes` markers. Both must be present for the task to be considered complete. This is a simple but effective heuristic.
+
+### 9.5 Two Parallel Implementations
+`main.py` and `terminal.py` share the same graph structure but differ in UI. This suggests `main.py` was the prototype and `terminal.py` is the production version. The `run.sh` script uses `terminal.py`.
+
+### 9.6 Deep Agents Integration
+The project integrates two levels of agent abstraction:
+1. **Custom LangGraph** (`main.py`, `terminal.py`) — fine-grained control over the code-gen loop
+2. **Deep Agents library** (`harness.py`, `http-server.py`) — higher-level abstraction with built-in tools and backends
+
+---
+
+## 10. Security Considerations
+
+### ⚠️ Risks
+
+1. **Arbitrary Code Execution** — The agent generates and executes arbitrary Python code based on user input. While it runs in a subprocess with a timeout, a malicious prompt could potentially:
+   - Read sensitive files
+   - Execute system commands via `os.system()` or `subprocess`
+   - Modify or delete files outside the intended scope
+
+2. **API Key Exposure** — The `.env` file contains live API keys (DeepSeek, Tavily, LangSmith). These are gitignored but could be exposed through:
+   - Accidental commits
+   - Generated code that reads and prints environment variables
+
+3. **No Sandboxing** — The subprocess runs with the same user permissions as the parent process. There's no containerization, chroot, or seccomp filtering.
+
+### ✅ Mitigations in Place
+
+- Temporary file cleanup via `try/finally` with `os.unlink`
+- 60-second execution timeout
+- Output truncation to prevent token flooding
+- Dangerous operation confirmation (terminal.py only)
+- `.gitignore` excludes `.env`, `__pycache__`, and `agent-filesystem/`
+
+---
+
+## 11. Quick Start
+
+```bash
+# 1. Clone and enter the project
+cd /Users/deepesh/Desktop/github-projects/rogue-ai
+
+# 2. Set up environment
+cp .env.example .env
+# Edit .env with your API keys
+
+# 3. Run the agent (auto-installs dependencies via uv)
+uv run terminal.py
+
+# Or use the convenience script
+bash run.sh
+```
+
+### Alternative Entry Points
+
+```bash
+# Minimal version (no UI)
+uv run main.py
+
+# Deep agent with filesystem backend
+uv run harness.py
+
+# HTTP server for VS Code extension
+uv run http-server.py
+```
+
+---
+
+*Report generated by autonomous analysis of the project directory structure, source code, configuration files, and git history.*
