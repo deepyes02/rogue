@@ -151,7 +151,7 @@ def code_executor_node(state: FileManagerState) -> FileManagerState:
     if error:
         ui.print_error(f"Execution produced errors:\n{error[:500]}")
     else:
-        ui.print_success("Code executed without Python errors")
+        ui.print_success("Task completed without errors.")
 
     return {
         **state,
@@ -175,6 +175,7 @@ def verifier_node(state: FileManagerState) -> FileManagerState:
     1. Was the operation successful? (yes/no)
     2. Does the output match what the user asked for? (yes/no)
     3. If not, what's missing or wrong?
+    4. Does your answer contains an software engineer level analyis of the given task ? 
     
     Format your response EXACTLY as:
     SUCCESS: yes/no
@@ -216,7 +217,6 @@ def verifier_node(state: FileManagerState) -> FileManagerState:
 def summarizer_node(state: FileManagerState) -> FileManagerState:
     """Provide the final answer to the user"""
     ui.print_header("FINAL RESULT")
-
     if state.get("task_complete"):
         system_prompt = (
             "You are a helpful assistant summarizing a successful file operation."
@@ -226,7 +226,6 @@ def summarizer_node(state: FileManagerState) -> FileManagerState:
         
         Operation succeeded after {state.get("attempts")} attempt(s).
         Execution output: {state.get("execution_output", "")[:500]}
-        
         Provide a clear, friendly completion message to the user.
         Include what was done and the result.
         """
@@ -234,14 +233,11 @@ def summarizer_node(state: FileManagerState) -> FileManagerState:
         system_prompt = "You are a helpful assistant explaining what went wrong."
         summary_prompt = f"""
         User asked: {state.get("user_request")}
-        
         Operation FAILED after {state.get("attempts")} attempts.
         Issue identified: {state.get("verification_issue", "Unknown")}
         Last output: {state.get("execution_output", "")[:500]}
-        
         Explain what went wrong and suggest alternative approaches.
         """
-
     with ui.create_progress() as progress:
         task = progress.add_task("[cyan]✍️ Generating final response...[/cyan]", total=1)
         response = llm.invoke(
@@ -284,7 +280,6 @@ def should_continue(state: FileManagerState) -> str:
 # ========== Build Graph ==========
 def build_file_manager_agent():
     workflow = StateGraph(FileManagerState)
-
     workflow.add_node("generator", code_generator_node)
     workflow.add_node("execute", code_executor_node)
     workflow.add_node("verify", verifier_node)
@@ -293,13 +288,10 @@ def build_file_manager_agent():
     workflow.set_entry_point("generator")
     workflow.add_edge("generator", "execute")
     workflow.add_edge("execute", "verify")
-
     workflow.add_conditional_edges(
         "verify", should_continue, {"retry": "generator", "summarize": "summarize"}
     )
-
     workflow.add_edge("summarize", END)
-
     return workflow.compile()
 
 
