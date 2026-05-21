@@ -12,3 +12,8 @@ wheels/
 
 assets/intro.pdf
 temp/*
+
+
+
+agent-filesystem/
+agent-filesystem/*
