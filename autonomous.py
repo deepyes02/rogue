@@ -60,7 +60,7 @@ def run_agent_loop():
     agent = create_deep_agent(
         model=model,
         # LocalShellBackend confines all agent shell operations and file writes strictly inside this directory.
-        backend=LocalShellBackend(root_dir=workspace_dir),
+        backend=LocalShellBackend(root_dir=workspace_dir, virtual_mode=True),
         system_prompt=system_prompt,
         # Supply the checkpointer to allow thread-based state storage and session persistence
         checkpointer=checkpointer
@@ -88,17 +88,16 @@ def run_agent_loop():
         # This exposes the internal steps of the state machine, allowing for real-time observability.
         # Rather than using a blocking `agent.invoke()`, we use `agent.stream_events()`.
         # This is the cleanest, most resilient way to pluck tokens from Deep Agents.
-        stream = agent.stream(
+        stream = agent.stream_events(
             {"messages": [HumanMessage(content=user_input)]},
             config=config,
-            stream_mode="updates",
-            subgraphs=True,
-            version="v2"
+            version="v3"
 
         )
 
-        for event in stream:
-            print(event)
+        for message in stream.messages:
+            for delta in message.text:
+                print(delta, end="", flush=True)
        
 
 
