@@ -17,3 +17,5 @@ temp/*
 
 agent-filesystem/
 agent-filesystem/*
+
+.vscode/
