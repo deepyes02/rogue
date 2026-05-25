@@ -18,14 +18,7 @@ from langchain_core.messages import HumanMessage
 load_dotenv()
 
 def run_agent_loop():
-    """
-    Sets up and executes the deepagents harness, replacing manual nodes 
-    (generator, executor, verifier, summarizer) with an autonomous tool-calling loop.
-    """
-    
-    # --- 1. SET UP THE WORKSPACE ---
-    # We will target a specific sandbox folder on your Desktop to keep things clean.
-    workspace_dir = os.path.abspath(os.path.expanduser("~/Desktop/agent_sandbox"))
+    workspace_dir = os.path.abspath(os.path.expanduser("~/Desktop/github-projects/rogue-ai/agent-filesystem"))
     os.makedirs(workspace_dir, exist_ok=True)
     
     print("=" * 60)
@@ -49,7 +42,7 @@ def run_agent_loop():
     # - `write_file`: Creating/editing files
     # - `execute_command`: Live terminal shell execution
     system_prompt = (
-        "You are an autonomous operations engineer working in the local workspace directory.\n\n"
+        "You are an autonomous operations engineer Yeti, (Japanese: エチ) working in the local workspace directory.\n\n"
         "Your goal is to fulfill the user's request. To do this reliably:\n"
         "1. PLANNING: Think step-by-step. Break the task down. If you need to write python code, "
         "first construct the file using your file tools, then execute it.\n"
@@ -74,58 +67,62 @@ def run_agent_loop():
     )
 
     # --- 4. INTERACTIVE LOOP WITH LIVE OBSERVABILITY STREAMING ---
-    user_input = input("\n🦧 How may I help you today?\n➡ ")
-    if not user_input.strip():
-        print("Empty request. Exiting...")
-        return
-
-    print("\n" + "-"*40)
-    print("🚀 Starting Autonomous Execution Loop...")
-    print("  (Observe live tool execution, status updates, and outputs below)")
-    print("-"*40 + "\n")
-
-    # Rather than using a blocking `agent.invoke()`, we use `agent.stream()`.
-    # This exposes the internal steps of the state machine, allowing for real-time observability.
     config = {"configurable": {"thread_id": "file-manager-session-001"}}
-    
-    stream = agent.stream(
-        {"messages": [HumanMessage(content=user_input)]},
-        config=config,
-        stream_mode="updates"  # Yields state updates at every node transition
-    )
 
-    for chunk in stream:
-        # Check if the state update contains newly appended messages
-        if "messages" in chunk:
-            for message in chunk["messages"]:
-                # If the AI is calling a tool (e.g. running a script or terminal command)
-                if hasattr(message, "tool_calls") and message.tool_calls:
-                    for tool_call in message.tool_calls:
-                        print(f"⚙️ [Agent Call] -> Tool: {tool_call['name']}")
-                        print(f"              Args: {tool_call['args']}")
+    while True:
+        try:
+            user_input = input("\n🦧\n➡ ")
+        except (KeyboardInterrupt, EOFError):
+            print("\n👋 Goodbye!")
+            return
+
+        if not user_input.strip():
+            print("Empty request. Exiting...")
+            return
+
+        print("\n" + "-"*40)
+        print("🚀 Venomous autonomous yeti firing up...")
+        print("-"*40 + "\n")
+
+        # Rather than using a blocking `agent.invoke()`, we use `agent.stream()`.
+        # This exposes the internal steps of the state machine, allowing for real-time observability.
+        stream = agent.stream(
+            {"messages": [HumanMessage(content=user_input)]},
+            config=config,
+            stream_mode="updates"  # Yields state updates at every node transition
+        )
+
+        for chunk in stream:
+            # Check if the state update contains newly appended messages
+            if "messages" in chunk:
+                for message in chunk["messages"]:
+                    # If the AI is calling a tool (e.g. running a script or terminal command)
+                    if hasattr(message, "tool_calls") and message.tool_calls:
+                        for tool_call in message.tool_calls:
+                            print(f"⚙️ [Agent Call] -> Tool: {tool_call['name']}")
+                            print(f"              Args: {tool_call['args']}")
+                            print("-" * 50)
+                    
+                    # If the message is the output returned from a tool (STDOUT/STDERR)
+                    elif message.type == "tool":
+                        # Truncate output representation in terminal for readability
+                        output_summary = message.content[:300] + "..." if len(message.content) > 300 else message.content
+                        print(f"🖥️ [System Output] -> From Tool: {message.name}")
+                        print(f"                    Result: {output_summary.strip()}")
+                        print("=" * 50)
+                    
+                    # If the message is a standard thinking/reasoning text block from the model
+                    elif message.type == "ai" and message.content:
+                        print(f"🤖 [Agent Thought]:\n{message.content.strip()}")
                         print("-" * 50)
-                
-                # If the message is the output returned from a tool (STDOUT/STDERR)
-                elif message.type == "tool":
-                    # Truncate output representation in terminal for readability
-                    output_summary = message.content[:300] + "..." if len(message.content) > 300 else message.content
-                    print(f"🖥️ [System Output] -> From Tool: {message.name}")
-                    print(f"                    Result: {output_summary.strip()}")
-                    print("=" * 50)
-                
-                # If the message is a standard thinking/reasoning text block from the model
-                elif message.type == "ai" and message.content:
-                    print(f"🤖 [Agent Thought]:\n{message.content.strip()}")
-                    print("-" * 50)
 
-    # Fetch final state to display the ultimate summary message
-    final_state = agent.get_state(config)
-    final_message = final_state.values["messages"][-1].content
-    
-    print("\n🏆 [Final Summary Output]:")
-    print("=" * 60)
-    print(final_message)
-    print("=" * 60)
+        # Fetch final state to display the ultimate summary message
+        final_state = agent.get_state(config)
+        final_message = final_state.values["messages"][-1].content
+        
+        print("🦧: "+ final_message)
+        print("=" * 20)
+
 
 if __name__ == "__main__":
     run_agent_loop()
