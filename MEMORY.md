@@ -304,3 +304,98 @@ uv run terminal.py      # Rich UI version
 uv run main.py          # Minimal version
 uv run http-server.py   # HTTP server on :8000
 ```
+
+---
+
+## 11. Improvement Roadmap
+
+### 11.1 Self-Improvement Ideas (Prioritized)
+
+#### 🔴 P0 — Critical (Security & Reliability)
+
+| # | Idea | What | Complexity |
+|---|---|---|---|
+| 1 | **Automated test suite** | Set up pytest with unit/integration tests for all entry points | Low |
+| 2 | **Docker-sandboxed code execution** | Run generated code inside a Docker container mounted to the workspace directory, so code executes in an isolated container while the filesystem syncs via a bind mount volume | Medium |
+| 3 | **Prompt injection detection** | Scan user input for injection patterns; secondary LLM call to classify input safety | Medium |
+| 4 | **Input/output sanitization** | Validate requests against an allowlist of safe operations; block dangerous patterns | Low |
+
+#### 🟡 P1 — High Impact (Usability & Robustness)
+
+| # | Idea | What | Complexity |
+|---|---|---|---|
+| 5 | **Persistent memory (PostgresSaver)** | Replace in-memory `MemorySaver` with `PostgresSaver` from LangGraph — Yeti remembers across sessions | Low |
+| 6 | **Unify architectures** | Pick one architecture (recommended: `deepagents` ReAct loop) as the single code path; port Rich UI into it | Medium |
+| 7 | **Streaming in all entry points** | Port `stream_events()` pattern to `terminal.py` and `http-server.py` | Low |
+| 8 | **CLI argument parsing** | Use `argparse`/`typer` for `--model`, `--temperature`, `--workspace`, `--verbose` flags | Low |
+| 9 | **Replace `print()` with `logging`** | Proper logging framework with levels, file rotation, structured output | Low |
+
+#### 🟢 P2 — Medium Impact (Features & Polish)
+
+| # | Idea | What | Complexity |
+|---|---|---|---|
+| 10 | **Tool-calling in 4-node graph** | Replace raw Python code gen with structured tool calls via `ToolNode` | Medium |
+| 11 | **Smart error classification** | Distinguish transient (network) vs permanent (syntax) errors; only retry on transient | Low |
+| 12 | **Config validation at startup** | Check required env vars, model reachability, workspace writability before main loop | Low |
+| 13 | **Docker support for the whole project** | Dockerfile + docker-compose with agent, Postgres, optional Ollama | Low |
+| 14 | **Conversation summarization** | Summarize older messages when context window gets large | Medium |
+
+#### 🚀 P3 — Future Vision
+
+| # | Idea | Complexity |
+|---|---|---|
+| 15 | Multi-agent orchestration (swarm of specialized sub-agents) | High |
+| 16 | Human-in-the-loop approval for destructive ops via LangGraph `interrupt` | Medium |
+| 17 | Web UI (Gradio/Streamlit) | Medium |
+| 18 | RAG on project files (Yeti understands its own codebase) | Medium |
+| 19 | VS Code extension | High |
+| 20 | Plugin system for custom tools | High |
+
+### 11.2 Next Up: Docker-Sandboxed Code Execution
+
+**Goal:** Sandbox all code execution so that generated scripts run inside a Docker container instead of directly on the host via `subprocess`. This prevents malicious prompts from damaging the host system.
+
+**Architecture:**
+```
+┌─────────────────────────────────────────────┐
+│ Host Machine                                │
+│  ┌───────────────────────────────────────┐  │
+│  │ Yeti (autonomous.py)                  │  │
+│  │  - Reads/writes files normally        │  │
+│  │  - For execution: docker run ...      │  │
+│  └──────────────┬────────────────────────┘  │
+│                 │                            │
+│                 │ docker run --rm            │
+│                 │ -v $(pwd):/workspace       │
+│                 │ python:3.12-slim           │
+│                 │ python /workspace/script.py│
+│                 │                            │
+│  ┌──────────────▼────────────────────────┐  │
+│  │ Docker Container                      │  │
+│  │  - Isolated from host filesystem      │  │
+│  │  - No network (--network none)        │  │
+│  │  - Read-only root filesystem          │  │
+│  │  - Bind mount to workspace dir        │  │
+│  │  - Resource limits (CPU, memory)      │  │
+│  │  - Auto-removed after execution       │  │
+│  └───────────────────────────────────────┘  │
+└─────────────────────────────────────────────┘
+```
+
+**Key properties:**
+- **Bind mount volume** — the workspace directory is mounted into the container so file changes are reflected on the host
+- **`--rm` flag** — container is auto-deleted after execution
+- **`--network none`** — no network access from within the container (prevents data exfiltration)
+- **`--read-only`** — container root filesystem is read-only (only the bind mount is writable)
+- **Resource limits** — `--memory`, `--cpus` flags prevent fork bombs or memory exhaustion
+- **Timeout** — `docker run` with a timeout via the host (e.g., `timeout 30 docker run ...`)
+
+**Files to modify:**
+- `main.py` / `terminal.py` — the `code_executor_node` currently uses `subprocess`; change to `subprocess.run(["docker", "run", ...])`
+- `autonomous.py` — the `LocalShellBackend` handles execution; may need a custom backend or pre/post hooks
+- New file: `docker/Dockerfile.executor` — lightweight Python image for code execution
+- New file: `docker-compose.yml` — full project environment with Postgres
+
+**Dependencies to add:**
+- Docker (runtime dependency — must be installed on the host)
+- No new Python packages needed (Docker CLI is called via subprocess)
