@@ -86,42 +86,20 @@ def run_agent_loop():
 
         # Rather than using a blocking `agent.invoke()`, we use `agent.stream()`.
         # This exposes the internal steps of the state machine, allowing for real-time observability.
+        # Rather than using a blocking `agent.invoke()`, we use `agent.stream_events()`.
+        # This is the cleanest, most resilient way to pluck tokens from Deep Agents.
         stream = agent.stream(
             {"messages": [HumanMessage(content=user_input)]},
             config=config,
-            stream_mode="updates"  # Yields state updates at every node transition
+            stream_mode="updates",
+            subgraphs=True,
+            version="v2"
+
         )
 
-        for chunk in stream:
-            # Check if the state update contains newly appended messages
-            if "messages" in chunk:
-                for message in chunk["messages"]:
-                    # If the AI is calling a tool (e.g. running a script or terminal command)
-                    if hasattr(message, "tool_calls") and message.tool_calls:
-                        for tool_call in message.tool_calls:
-                            print(f"⚙️ [Agent Call] -> Tool: {tool_call['name']}")
-                            print(f"              Args: {tool_call['args']}")
-                            print("-" * 50)
-                    
-                    # If the message is the output returned from a tool (STDOUT/STDERR)
-                    elif message.type == "tool":
-                        # Truncate output representation in terminal for readability
-                        output_summary = message.content[:300] + "..." if len(message.content) > 300 else message.content
-                        print(f"🖥️ [System Output] -> From Tool: {message.name}")
-                        print(f"                    Result: {output_summary.strip()}")
-                        print("=" * 50)
-                    
-                    # If the message is a standard thinking/reasoning text block from the model
-                    elif message.type == "ai" and message.content:
-                        print(f"🤖 [Agent Thought]:\n{message.content.strip()}")
-                        print("-" * 50)
-
-        # Fetch final state to display the ultimate summary message
-        final_state = agent.get_state(config)
-        final_message = final_state.values["messages"][-1].content
-        
-        print("🦧: "+ final_message)
-        print("=" * 20)
+        for event in stream:
+            print(event)
+       
 
 
 if __name__ == "__main__":
