@@ -18,7 +18,7 @@ from langchain_core.messages import HumanMessage
 load_dotenv()
 
 def run_agent_loop():
-    workspace_dir = os.path.abspath(os.path.expanduser("~/Desktop/github-projects/rogue-ai/agent-filesystem"))
+    workspace_dir = os.path.abspath(os.path.expanduser("~/Desktop/github-projects/rogue-ai/"))
     os.makedirs(workspace_dir, exist_ok=True)
     
     print("=" * 60)
