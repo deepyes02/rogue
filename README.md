@@ -63,6 +63,3 @@ rogue-ai/
 - Research and documentation synthesis
 - Multi-step task orchestration with subagent delegation
 
-## Philosophy
-
-Rogue AI is built on the belief that AI agents should be **autonomous, reliable, and transparent**. Yeti doesn't just generate text — it takes action, verifies results, and owns its outcomes. The project is a continuous experiment in how far agent-driven development can go.
