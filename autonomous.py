@@ -57,13 +57,18 @@ def run_agent_loop():
     # Initialize MemorySaver checkpointer to manage conversational states and enable `get_state()` calls.
     checkpointer = MemorySaver()
 
+    # Path to the skills directory for on-demand skill loading
+    skills_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".agents", "skills")
+
     agent = create_deep_agent(
         model=model,
         # LocalShellBackend confines all agent shell operations and file writes strictly inside this directory.
         backend=LocalShellBackend(root_dir=workspace_dir, virtual_mode=True),
         system_prompt=system_prompt,
         # Supply the checkpointer to allow thread-based state storage and session persistence
-        checkpointer=checkpointer
+        checkpointer=checkpointer,
+        # Load skills from .agents/skills/ for on-demand specialized knowledge
+        skills=[skills_dir]
     )
 
     # --- 4. INTERACTIVE LOOP WITH LIVE OBSERVABILITY STREAMING ---
