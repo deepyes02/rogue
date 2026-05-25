@@ -1,0 +1,23 @@
+{
+    "folders": [
+        {
+            "name": "Rogue-AI Core (Python)",
+            "path": "."
+        }
+    ],
+    "settings": {
+        // Ensure terminal env injection is enabled workspace-wide
+        "python.terminal.useEnvFile": true,
+        // Automatically activate the virtual environment inside terminal sessions
+        "python.terminal.activateEnvInTerminal": true,
+        // Bind the workspace default Python interpreter to your local .venv
+        "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+        // Optional: Hide compiled python caches and system files from the file explorer
+        "files.exclude": {
+            "**/__pycache__": true,
+            "**/*.pyc": true,
+            "**/.DS_Store": true,
+            "**/.git": true
+        }
+    }
+}
