@@ -62,3 +62,10 @@ Added a dedicated `researcher` subagent to the Deep Agent harness with web searc
 - The subagent is available for the main agent to delegate web research tasks to, keeping the main agent's context focused while the subagent handles lookups, documentation searches, and error resolution.
 
 ---
+
+## Environment & Config
+
+- **Git remote:** Bitbucket (`git@bitbucket.org:tokuju/junior-software-developer.git`)
+- **SSH key:** `~/.ssh/smilesgit` — run `ssh-add ~/.ssh/smilesgit` before pushing if key is not loaded.
+
+---
