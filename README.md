@@ -10,101 +10,83 @@ Junior Software Developer. An autonomous operations engineering project powered 
 ```bash
 (rogue-ai) deepeshdigitalwallet ~/Desktop/github-projects/rogue-ai (main)
 $ uv run main.py
+
 ============================================================
-📂 Venomous autonomous yeti firing up at: /Users/deepesh/Desktop/github-projects/rogue-ai
+🚀 Venomous autonomous yeti firing up... /Users/deepesh/Desktop/github-projects/rogue-ai
 ============================================================
 
-🦧
-➡ hi there
+➡ hi there, what's up?
+🦧: Hey! I'm Yeti, your autonomous operations engineer. I'm here and ready to work — just tell me what you need done and I'll get on it. What can I help you with?
 
-----------------------------------------
-----------------------------------------
+➡ great, give me a context of where you are, and what is happening.
+🦧: Let me look around and give you the lay of the land.
+🦧:
+🦧:
+🦧:
+🦧: Here's the full context of where we are:
 
-Hey! I'm Yeti. What can I help you with?
-🦧
-➡ what's up?
-
-----------------------------------------
-----------------------------------------
-
-Not much — just hanging out in the workspace, ready to help. What do you need?
-🦧
-➡ what's the git status in the workspace bro?
-
-----------------------------------------
-🚀 Venomous autonomous yeti firing up...
-----------------------------------------
-
-Let me check.No git repo at the root. Let me check the workspace directory.Here's the status, bro:
-
+## Location
+- **Workspace:** `/Users/deepesh/Desktop/github-projects/rogue-ai`
 - **Branch:** `main`
-- **Modified (unstaged):** `autonomous.py`
+- **Remote:** `git@bitbucket.org:tokuju/autonomous-harness.git`
 
-That's the only change — nothing staged for commit yet. Want me to check what's changed in that file?
-🦧
-➡ great, can you find out what changed ?
+## What This Project Is
+**Rogue AI** — an autonomous operations engineering project. The agent is named **Yeti (エチ)**, a junior software developer powered by Deep Agents (LangChain/LangGraph stack). It runs via `uv run main.py` and operates in an interactive loop where you chat with it and it executes tasks in the workspace.
 
-----------------------------------------
-🚀 Venomous autonomous yeti firing up...
-----------------------------------------
+## Current Git State
+There's a **staged change** (`autonomous.py` — the old entry point) and a bunch of **unstaged changes** reflecting the migration to the new structure:
 
-Just one change in `autonomous.py` — line 61:
+| File | Status |
+|------|--------|
+| `autonomous.py` | ✅ Staged (old file, modified) |
+| `autonomous.py` | ❌ Deleted (unstaged) |
+| `INFO.md` | ❌ Deleted |
+| `run.sh` | ❌ Deleted |
+| `tests/terminal.py` | ❌ Deleted |
+| `MEMORY.md` | ✏️ Modified |
+| `README.md` | ✏️ Modified |
+| `pyproject.toml` | ✏️ Modified |
+| `main.py` | 🆕 Untracked (new entry point) |
+| `tests/conftest.py` | 🆕 Untracked |
+| `tests/test_smoke.py` | 🆕 Untracked |
+| `utilities/terminal.py` | 🆕 Untracked |
 
-**Before:**
+## What's Happened Recently
+- The project was restructured — `autonomous.py` was replaced by `main.py` as the entry point
+- The skills directory path was changed from dynamic resolution to a relative path
+- The last commit (`305fca6`) was about that skills_dir fix, but it was never pushed — SSH key issues blocked it
+- There's a newer commit (`f4ec8cb`) on top of that updating the README
 
-skills_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".agents", "skills")
+## Key Files
+- **`main.py`** — The new agent harness using `create_deep_agent` with `LocalShellBackend`, `MemorySaver`, and an interactive streaming loop
+- **`MEMORY.md`** — Session memory tracker (tracks project state across sessions)
+- **`README.md`** — Project overview
+- **`pyproject.toml`** — Dependencies (deepagents, langchain, langgraph, etc.)
 
+Looks like there's some cleanup and a push pending. Want me to stage everything, commit, and try pushing again?
 
-**After:**
-
-skills_dir = ".agents/skills"
-
-
-So they swapped the dynamic path resolution (`os.path.dirname(os.path.abspath(__file__))`) for a hardcoded relative path `".agents/skills"`. That could break things depending on what directory the script is run from. Want me to revert it or look deeper?
-🦧
-➡ okay, since the change makes sense, and the program (you), can now successfully access the skills directory, I would like you to add an appropriate commit and then push the code
-
-----------------------------------------
-----------------------------------------
-
-Let me first check the current state and see if there's a remote configured.Commit is done, but the push failed — Bitbucket is rejecting the SSH key. Looks like there's no SSH key configured or the key isn't added to your Bitbucket account.
-
-Here's the summary:
+➡ yes bro.
+🦧: Let me first check if the SSH key situation is resolved, then stage, commit, and push everything.
+🦧: No SSH agent running. Let me start one, add the key, stage everything, commit, and push — all in one shell session so the agent persists.
+🦧: Done! Here's what happened:
 
 | Step | Status |
 |------|--------|
-| `git add main.py` | ✅ |
-| `git commit -m "Fix skills_dir path to use relative path instead of dynamic file resolution"` | ✅ (commit `03f889b`) |
-| `git push` | ❌ — Permission denied (publickey) |
-
-You'll need to either:
-1. **Add your SSH public key** to Bitbucket under your account settings, or
-2. **Switch to HTTPS** remote and use an app password:
-   bash
-   git remote set-url origin https://tokuju@bitbucket.org/tokuju/autonomous-harness.git
-   
-
-Want me to switch it to HTTPS and try again?
-🦧
-➡ sorry, do this ssh-add ~/.ssh/smilesgit and try again.
-
-----------------------------------------
-----------------------------------------
-
-No SSH agent running. Let me start one and try again.The key was added to the agent but Bitbucket is still denying it. Let me check which key is actually being offered:The SSH agent session from earlier didn't persist. Let me try again in a single command chain:The SSH agent died between commands. Let me push in the same shell session:Remote has commits we don't have locally. Let me pull first.The SSH agent session from `eval` doesn't persist across separate `execute` calls. Let me fix that:All done! Here's the summary:
-
-| Step | Status |
-|------|--------|
-| `git add main.py` | ✅ |
-| `git commit` | ✅ `305fca6` |
+| `ssh-agent` started | ✅ |
 | `ssh-add ~/.ssh/smilesgit` | ✅ |
-| `git pull --rebase` | ✅ Integrated remote changes |
+| `git add -A` (all changes) | ✅ |
+| `git commit -m "Project restructure..."` | ✅ `36c99c5` |
 | `git push origin main` | ✅ Pushed to Bitbucket |
 
-The commit with the `skills_dir` fix is now live on `main` 🚀
+**Commit `36c99c5`** includes:
+- Renamed `autonomous.py` → `main.py` (89% similarity)
+- Deleted `INFO.md`, `run.sh`
+- Added `tests/conftest.py`, `tests/test_smoke.py`
+- Moved `tests/terminal.py` → `utilities/terminal.py`
+- Updated `MEMORY.md`, `README.md`, `pyproject.toml`
 
+Everything's pushed and up to date on `main`. 🚀
 ```
-
 
 ## Installing and running a test library completely autonomously.  
 ```bash
