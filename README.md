@@ -3,8 +3,8 @@
 Junior Software Developer. An autonomous operations engineering project powered by an AI agent named **Yeti** (Japanese: エチ).
 
 ## Overview
-エチ 
-
+エチ（Yeti）はターミナル上で動作します。ユーザーの指示に従い、それを実行に移すことができます。コミットの作成やプッシュ、テストの実行、さらには自身自身のコードベースのアップデートまでこなします。  
+Yeti can run on the terminal. He can follow instructions and carry them out for the user. He can make and push commits, run tests, and update its own codebase. 
 
 ## How It Works
 ```bash
@@ -28,7 +28,7 @@ $ uv run main.py
 ## Location
 - **Workspace:** `/Users/deepesh/Desktop/github-projects/rogue-ai`
 - **Branch:** `main`
-- **Remote:** `git@bitbucket.org:tokuju/autonomous-harness.git`
+- **Remote:** `git@bitbucket.org:tokuju/junior-software-developer.git`
 
 ## What This Project Is
 **Rogue AI** — an autonomous operations engineering project. The agent is named **Yeti (エチ)**, a junior software developer powered by Deep Agents (LangChain/LangGraph stack). It runs via `uv run main.py` and operates in an interactive loop where you chat with it and it executes tasks in the workspace.
