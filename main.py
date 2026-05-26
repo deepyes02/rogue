@@ -1,6 +1,11 @@
 import os
 import sys
+import warnings
 from dotenv import load_dotenv
+
+# Suppress LangChain experimental/beta warnings (e.g. v3 streaming protocol)
+from langchain_core._api import LangChainBetaWarning
+warnings.filterwarnings("ignore", category=LangChainBetaWarning)
 
 # 1. Importing deepagents primitives.
 # Notice how we don't need to import StateGraph, Node, or edge definitions!
@@ -18,11 +23,11 @@ from langchain_core.messages import HumanMessage
 load_dotenv()
 
 def run_agent_loop():
-    workspace_dir = os.path.abspath(os.path.expanduser("~/Desktop/github-projects/rogue-ai/"))
+    workspace_dir = "/Users/deepesh/Desktop/github-projects/rogue-ai"
     os.makedirs(workspace_dir, exist_ok=True)
-    
+    print()
     print("=" * 60)
-    print(f"📂 Initializing Workspace at: {workspace_dir}")
+    print(f"🚀 Venomous autonomous yeti firing up... {workspace_dir}")
     print("=" * 60)
 
     # --- 2. INITIALIZE THE FRONTIER MODEL ---
@@ -76,7 +81,7 @@ def run_agent_loop():
 
     while True:
         try:
-            user_input = input("\n🦧\n➡ ")
+            user_input = input("\n➡ ")
         except (KeyboardInterrupt, EOFError):
             print("\n👋 Goodbye!")
             return
@@ -84,10 +89,6 @@ def run_agent_loop():
         if not user_input.strip():
             print("Empty request. Exiting...")
             return
-
-        print("\n" + "-"*40)
-        print("🚀 Venomous autonomous yeti firing up...")
-        print("-"*40 + "\n")
 
         # Rather than using a blocking `agent.invoke()`, we use `agent.stream()`.
         # This exposes the internal steps of the state machine, allowing for real-time observability.
@@ -97,14 +98,13 @@ def run_agent_loop():
             {"messages": [HumanMessage(content=user_input)]},
             config=config,
             version="v3"
-
         )
 
         for message in stream.messages:
+            print("🦧: ", end="")
             for delta in message.text:
                 print(delta, end="", flush=True)
-       
-
+            print("\n", end="") 
 
 if __name__ == "__main__":
     run_agent_loop()
