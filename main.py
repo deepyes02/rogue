@@ -2,6 +2,7 @@ import os
 import sys
 import warnings
 from dotenv import load_dotenv
+import json
 
 # Suppress LangChain experimental/beta warnings (e.g. v3 streaming protocol)
 from langchain_core._api import LangChainBetaWarning
@@ -23,7 +24,7 @@ from langchain_core.messages import HumanMessage
 load_dotenv()
 
 def run_agent_loop():
-    workspace_dir = "/"
+    workspace_dir = "/Users/deepesh/Desktop/github-projects/rogue-ai"
     os.makedirs(workspace_dir, exist_ok=True)
     print()
     print("=" * 60)
@@ -106,6 +107,13 @@ def run_agent_loop():
             for delta in message.text:
                 print(delta, end="", flush=True)
             print("\n", end="") 
+
+            finalized = message.tool_calls.get()
+            if(finalized):
+                for call in finalized:
+                    print(f"tool calls: {call.get('name')}, {call.get('args')}")
+
+               
 
 if __name__ == "__main__":
     run_agent_loop()

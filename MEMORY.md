@@ -24,12 +24,33 @@
 |------|--------|-------------|
 | `README.md` | ✅ Created | Project overview, philosophy, structure |
 | `MEMORY.md` | ✅ Created | This file — session memory and state |
-| `main.py` | ❌ Not yet created | Main entry point / agent orchestration file |
+| `main.py` | ✅ Created | Main entry point / agent orchestration file |
+| `utilities/load_model.py` | ✅ Created | Model loader (OpenAI, Gemini, DeepSeek) |
+| `utilities/terminal.py` | ✅ Created | Terminal utilities |
+| `tests/conftest.py` | ✅ Created | Pytest configuration |
+| `tests/test_smoke.py` | ✅ Created | Smoke tests |
 
 ### Skills Directory
 
 - **Path:** `.agents/skills/`
 - **Status:** Empty — no skills have been created yet.
 - Skills can be added to provide Yeti with specialized workflows (e.g., web research, code review, deployment).
+
+---
+
+## Recent Changes
+
+### Tool Call Visibility Enhancement
+
+The `main.py` streaming loop now displays tool calls made by the agent in real-time. After each message, any finalized tool calls are printed with their name and arguments:
+
+```python
+finalized = message.tool_calls.get()
+if(finalized):
+    for call in finalized:
+        print(f"tool calls: {call.get('name')}, {call.get('args')}")
+```
+
+This gives the user visibility into what tools the agent is invoking during execution.
 
 ---

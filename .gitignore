@@ -21,3 +21,4 @@ agent-filesystem/*
 .vscode/
 
 log.txt
+agent_events.txt
