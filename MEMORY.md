@@ -53,4 +53,12 @@ if(finalized):
 
 This gives the user visibility into what tools the agent is invoking during execution.
 
+### Research Subagent (Tavily Web Search)
+
+Added a dedicated `researcher` subagent to the Deep Agent harness with web search capability:
+
+- **New file:** `utilities/search_tool.py` — A Tavily-powered `search_web` tool that queries the web with advanced search depth and returns up to 5 results with title, URL, and content snippets.
+- **Modified:** `main.py` — Registered the `researcher` subagent in the `create_deep_agent()` call with a web research specialist system prompt and the `search_web` tool.
+- The subagent is available for the main agent to delegate web research tasks to, keeping the main agent's context focused while the subagent handles lookups, documentation searches, and error resolution.
+
 ---

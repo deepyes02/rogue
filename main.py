@@ -1,5 +1,6 @@
 from langchain_core.messages import HumanMessage
 from utilities.load_model import load_model
+from utilities.search_tool import search_web
 from langgraph.checkpoint.memory import MemorySaver
 from deepagents.backends import LocalShellBackend
 from deepagents import create_deep_agent
@@ -71,7 +72,15 @@ def run_agent_loop():
         system_prompt=system_prompt,
         checkpointer=checkpointer,
         skills=[skills_dir],
-        memory=[memory_dir]
+        memory=[memory_dir],
+        subagents=[
+            {
+                "name": "researcher",
+                "description": "Conduct web research using Tavily search. Use this for looking up documentation, finding solutions to errors, researching topics, and fetching current information from the web.",
+                "system_prompt": "You are a web research specialist. Use the search_web tool to find information. Be thorough — try multiple search queries if needed. Return a concise, well-organized summary of findings with sources.",
+                "tools": [search_web],
+            }
+        ]
     )
 
     # --- 4. INTERACTIVE LOOP WITH LIVE OBSERVABILITY STREAMING ---
