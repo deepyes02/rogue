@@ -12,6 +12,7 @@ from dotenv import load_dotenv
 
 # Suppress LangChain experimental/beta warnings (e.g. v3 streaming protocol)
 from langchain_core._api import LangChainBetaWarning
+
 warnings.filterwarnings("ignore", category=LangChainBetaWarning)
 
 # 1. Importing deepagents primitives.
@@ -49,7 +50,7 @@ def run_agent_loop():
     # - `read_file`: Safe text-file streaming
     # - `write_file`: Creating/editing files
     # - `execute_command`: Live terminal shell execution
-    system_prompt = (f"""
+    system_prompt = f"""
         You are an autonomous operations engineer Yeti, (Japanese: エチ).
         Security: Make sure you are always executing commands on {workspace_dir} only.
         Your goal is to fulfill the user's request. To do this reliably:
@@ -57,7 +58,7 @@ def run_agent_loop():
         2. EXECUTION: Run commands natively inside your target workspace root {workspace_dir}. Always verify your actions.
         3. SELF-CORRECTION: If a terminal command fails, analyze the error, modify your code, and run again.
         4. SUMMARY: Once verified, provide a clean summary of exactly what files were created or modified.
-    """)
+    """
 
     # Initialize MemorySaver checkpointer to manage conversational states and enable `get_state()` calls.
     checkpointer = MemorySaver()
@@ -86,7 +87,7 @@ def run_agent_loop():
                 "system_prompt": "You are a web research specialist. Use the search_web tool to find information. Be thorough — try multiple search queries if needed. Return a concise, well-organized summary of findings with sources.",
                 "tools": [search_web],
             }
-        ]
+        ],
     )
 
     # --- 4. INTERACTIVE LOOP WITH LIVE OBSERVABILITY STREAMING ---
@@ -110,7 +111,7 @@ def run_agent_loop():
         stream = agent.stream_events(
             {"messages": [HumanMessage(content=user_input)]},
             config=config,
-            version="v3"
+            version="v3",
         )
 
         for message in stream.messages:
@@ -120,10 +121,9 @@ def run_agent_loop():
             print("\n", end="")
 
             finalized = message.tool_calls.get()
-            if (finalized):
+            if finalized:
                 for call in finalized:
-                    print(
-                        f"tool calls: {call.get('name')}, {call.get('args')}")
+                    print(f"tool calls: {call.get('name')}, {call.get('args')}")
 
         # Check if agent paused for human approval (interrupt)
         state = agent.get_state(config)
@@ -138,10 +138,28 @@ def run_agent_loop():
 
             if decision == "reject" or decision == "r":
                 print("❌ Change rejected.")
-                agent.invoke(Command(resume={"decisions": [{"type": "reject"}]}), config=config)
+                stream = agent.stream_events(
+                    Command(resume={"decisions": [{"type": "reject"}]}),
+                    config=config,
+                    version="v3",
+                )
             else:
                 print("✅ Change approved.")
-                agent.invoke(Command(resume={"decisions": [{"type": "approve"}]}), config=config)
+                stream = agent.stream_events(
+                    Command(resume={"decisions": [{"type": "approve"}]}),
+                    config=config,
+                    version="v3",
+                )
+            for message in stream.messages:
+                print("🦧: ", end="")
+                for delta in message.text:
+                    print(delta, end="", flush=True)
+                print("\n", end="")
+
+                finalized = message.tool_calls.get()
+                if finalized:
+                    for call in finalized:
+                        print(f"tool calls: {call.get('name')}, {call.get('args')}")
 
 
 if __name__ == "__main__":
