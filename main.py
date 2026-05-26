@@ -23,7 +23,7 @@ from langchain_core.messages import HumanMessage
 load_dotenv()
 
 def run_agent_loop():
-    workspace_dir = "/Users/deepesh/Desktop/github-projects/rogue-ai"
+    workspace_dir = "/"
     os.makedirs(workspace_dir, exist_ok=True)
     print()
     print("=" * 60)
