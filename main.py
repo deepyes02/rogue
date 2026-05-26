@@ -1,8 +1,12 @@
+from langchain_core.messages import HumanMessage
+from utilities.load_model import load_model
+from langgraph.checkpoint.memory import MemorySaver
+from deepagents.backends import LocalShellBackend
+from deepagents import create_deep_agent
 import os
 import sys
 import warnings
 from dotenv import load_dotenv
-import json
 
 # Suppress LangChain experimental/beta warnings (e.g. v3 streaming protocol)
 from langchain_core._api import LangChainBetaWarning
@@ -10,21 +14,17 @@ warnings.filterwarnings("ignore", category=LangChainBetaWarning)
 
 # 1. Importing deepagents primitives.
 # Notice how we don't need to import StateGraph, Node, or edge definitions!
-from deepagents import create_deep_agent
-from deepagents.backends import LocalShellBackend
 
 # Import MemorySaver from LangGraph to handle state checkpointing
-from langgraph.checkpoint.memory import MemorySaver
 
 # Integrating the custom model loader
-from utilities.load_model import load_model
-from langchain_core.messages import HumanMessage
 
 # Load environment variables (e.g., OPENAI_API_KEY, DEEPSEEK_API_KEY)
 load_dotenv()
 
+
 def run_agent_loop():
-    workspace_dir = "/Users/deepesh/Desktop/github-projects/rogue-ai"
+    workspace_dir = "/Users/deepesh/Desktop/github-projects/rogue-ai/"
     os.makedirs(workspace_dir, exist_ok=True)
     print()
     print("=" * 60)
@@ -47,35 +47,31 @@ def run_agent_loop():
     # - `read_file`: Safe text-file streaming
     # - `write_file`: Creating/editing files
     # - `execute_command`: Live terminal shell execution
-    system_prompt = (
-        "You are an autonomous operations engineer Yeti, (Japanese: エチ).\n\n"
-        "🚨 CRITICAL ARCHITECTURE NOTE: You are running inside a virtualized path sandbox (`virtual_mode=True`). "
-        "The project root directory has been mounted directly as the literal root directory ('/'). "
-        "Do NOT look for paths starting with '/Users/deepesh/'. Your active workspace is simply '/'. "
-        "All file operations, reads, writes, and shell executions happen relative to '/' or './'.\n\n"
-        "Your goal is to fulfill the user's request. To do this reliably:\n"
-        "1. PLANNING: Think step-by-step. Break the task down.\n"
-        "2. EXECUTION: Run commands natively inside your target workspace root ('/'). Always verify your actions.\n"
-        "3. SELF-CORRECTION: If a terminal command fails, analyze the error, modify your code, and run again.\n"
-        "4. SUMMARY: Once verified, provide a clean summary of exactly what files were created or modified."
-    )
+    system_prompt = (f"""
+        You are an autonomous operations engineer Yeti, (Japanese: エチ).
+        Security: Make sure you are always executing commands on {workspace_dir} only.
+        Your goal is to fulfill the user's request. To do this reliably:
+        1. PLANNING: Think step-by-step. Break the task down.
+        2. EXECUTION: Run commands natively inside your target workspace root {workspace_dir}. Always verify your actions.
+        3. SELF-CORRECTION: If a terminal command fails, analyze the error, modify your code, and run again.
+        4. SUMMARY: Once verified, provide a clean summary of exactly what files were created or modified.
+    """)
 
     # Initialize MemorySaver checkpointer to manage conversational states and enable `get_state()` calls.
     checkpointer = MemorySaver()
 
     # Path to the skills directory for on-demand skill loading
-    skills_dir = ".agents/skills"
+    skills_dir = os.path.join(workspace_dir, ".agents/skills")
+    memory_dir = os.path.join(workspace_dir, "MEMORY.md")
 
     agent = create_deep_agent(
         model=model,
         # LocalShellBackend confines all agent shell operations and file writes strictly inside this directory.
-        backend=LocalShellBackend(root_dir=workspace_dir, virtual_mode=True),
+        backend=LocalShellBackend(root_dir=workspace_dir, virtual_mode=False),
         system_prompt=system_prompt,
-        # Supply the checkpointer to allow thread-based state storage and session persistence
         checkpointer=checkpointer,
-        # Load skills from .agents/skills/ for on-demand specialized knowledge
         skills=[skills_dir],
-        memory=["MEMORY.md"]
+        memory=[memory_dir]
     )
 
     # --- 4. INTERACTIVE LOOP WITH LIVE OBSERVABILITY STREAMING ---
@@ -106,14 +102,14 @@ def run_agent_loop():
             print("🦧: ", end="")
             for delta in message.text:
                 print(delta, end="", flush=True)
-            print("\n", end="") 
+            print("\n", end="")
 
             finalized = message.tool_calls.get()
-            if(finalized):
+            if (finalized):
                 for call in finalized:
-                    print(f"tool calls: {call.get('name')}, {call.get('args')}")
+                    print(
+                        f"tool calls: {call.get('name')}, {call.get('args')}")
 
-               
 
 if __name__ == "__main__":
     run_agent_loop()

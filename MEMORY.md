@@ -33,8 +33,8 @@
 ### Skills Directory
 
 - **Path:** `.agents/skills/`
-- **Status:** Empty — no skills have been created yet.
-- Skills can be added to provide Yeti with specialized workflows (e.g., web research, code review, deployment).
+- **Status:** Populated — 13 skill modules available.
+- Skills provide Yeti with specialized workflows across Deep Agents, LangChain, LangGraph, RAG, orchestration, persistence, and more.
 
 ---
 
