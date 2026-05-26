@@ -58,7 +58,7 @@ def run_agent_loop():
     checkpointer = MemorySaver()
 
     # Path to the skills directory for on-demand skill loading
-    skills_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".agents", "skills")
+    skills_dir = ".agents/skills"
 
     agent = create_deep_agent(
         model=model,
