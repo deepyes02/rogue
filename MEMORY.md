@@ -9,7 +9,7 @@
 
 - **Project Name:** Rogue AI
 - **Agent Name:** Yeti (エチ)
-- **Workspace:** `/Users/deepesh/Desktop/github-projects/rogue-ai`
+- **Workspace:** `./`
 - **Role:** Autonomous Operations Engineer
 - **environment** .venv/bin/activate
 - **main script** `uv run main.py`

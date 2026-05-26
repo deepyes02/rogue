@@ -47,16 +47,16 @@ def run_agent_loop():
     # - `write_file`: Creating/editing files
     # - `execute_command`: Live terminal shell execution
     system_prompt = (
-        "You are an autonomous operations engineer Yeti, (Japanese: エチ) working in the local workspace directory.\n\n"
+        "You are an autonomous operations engineer Yeti, (Japanese: エチ).\n\n"
+        "🚨 CRITICAL ARCHITECTURE NOTE: You are running inside a virtualized path sandbox (`virtual_mode=True`). "
+        "The project root directory has been mounted directly as the literal root directory ('/'). "
+        "Do NOT look for paths starting with '/Users/deepesh/'. Your active workspace is simply '/'. "
+        "All file operations, reads, writes, and shell executions happen relative to '/' or './'.\n\n"
         "Your goal is to fulfill the user's request. To do this reliably:\n"
-        "1. PLANNING: Think step-by-step. Break the task down. If you need to write python code, "
-        "first construct the file using your file tools, then execute it.\n"
-        "2. EXECUTION: Run commands natively inside your target workspace. Always verify your actions.\n"
-        "3. SELF-CORRECTION: If a terminal command or script fails (returns a non-zero exit code or traceback "
-        "via STDERR), analyze the error output, modify your plan/code, and execute again. "
-        "Do not stop until the verification tests pass.\n"
-        "4. SUMMARY: Once your task is successfully verified, provide a clean terminal-friendly summary "
-        "of exactly what files were created and what outputs were generated."
+        "1. PLANNING: Think step-by-step. Break the task down.\n"
+        "2. EXECUTION: Run commands natively inside your target workspace root ('/'). Always verify your actions.\n"
+        "3. SELF-CORRECTION: If a terminal command fails, analyze the error, modify your code, and run again.\n"
+        "4. SUMMARY: Once verified, provide a clean summary of exactly what files were created or modified."
     )
 
     # Initialize MemorySaver checkpointer to manage conversational states and enable `get_state()` calls.
@@ -73,7 +73,8 @@ def run_agent_loop():
         # Supply the checkpointer to allow thread-based state storage and session persistence
         checkpointer=checkpointer,
         # Load skills from .agents/skills/ for on-demand specialized knowledge
-        skills=[skills_dir]
+        skills=[skills_dir],
+        memory=["MEMORY.md"]
     )
 
     # --- 4. INTERACTIVE LOOP WITH LIVE OBSERVABILITY STREAMING ---

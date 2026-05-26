@@ -6,7 +6,7 @@ import sys
 
 def test_project_root_on_path():
     """Verify the project root is importable."""
-    import autonomous  # noqa: F401
+    import main  # noqa: F401
     assert True
 
 
