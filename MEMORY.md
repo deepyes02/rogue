@@ -61,6 +61,15 @@ Added a dedicated `researcher` subagent to the Deep Agent harness with web searc
 - **Modified:** `main.py` — Registered the `researcher` subagent in the `create_deep_agent()` call with a web research specialist system prompt and the `search_web` tool.
 - The subagent is available for the main agent to delegate web research tasks to, keeping the main agent's context focused while the subagent handles lookups, documentation searches, and error resolution.
 
+### Human-in-the-Loop (Interrupt Before Code Changes)
+
+Added interrupt functionality that pauses before the agent makes any code changes:
+
+- **Modified:** `main.py` — Added `interrupt_on={"write_file": True, "edit_file": True, "execute_command": True}` to `create_deep_agent()`.
+- **Modified:** `main.py` — After each streaming loop, checks `agent.get_state(config)` for pending interrupts. If found, prompts the user to press Enter (approve) or type "reject" (cancel).
+- **Import added:** `from langgraph.types import Command` for resuming execution after interrupt.
+- The agent pauses before writing files, editing files, or executing shell commands — giving the user a chance to review and approve/reject each action.
+
 ---
 
 ## Environment & Config

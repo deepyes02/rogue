@@ -2,6 +2,7 @@ from langchain_core.messages import HumanMessage
 from utilities.load_model import load_model
 from utilities.search_tool import search_web
 from langgraph.checkpoint.memory import MemorySaver
+from langgraph.types import Command
 from deepagents.backends import LocalShellBackend
 from deepagents import create_deep_agent
 import os
@@ -73,6 +74,11 @@ def run_agent_loop():
         checkpointer=checkpointer,
         skills=[skills_dir],
         memory=[memory_dir],
+        interrupt_on={
+            "write_file": True,
+            "edit_file": True,
+            "execute_command": True,
+        },
         subagents=[
             {
                 "name": "researcher",
@@ -118,6 +124,24 @@ def run_agent_loop():
                 for call in finalized:
                     print(
                         f"tool calls: {call.get('name')}, {call.get('args')}")
+
+        # Check if agent paused for human approval (interrupt)
+        state = agent.get_state(config)
+        if state.next:
+            print("\n⚠️  Agent is waiting for your approval before making changes.")
+            print("   Press [Enter] to approve, or type 'reject' to cancel: ", end="")
+            try:
+                decision = input().strip().lower()
+            except (KeyboardInterrupt, EOFError):
+                print("\n👋 Goodbye!")
+                return
+
+            if decision == "reject" or decision == "r":
+                print("❌ Change rejected.")
+                agent.invoke(Command(resume={"decisions": [{"type": "reject"}]}), config=config)
+            else:
+                print("✅ Change approved.")
+                agent.invoke(Command(resume={"decisions": [{"type": "approve"}]}), config=config)
 
 
 if __name__ == "__main__":
