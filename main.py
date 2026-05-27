@@ -115,7 +115,7 @@ def run_agent_loop():
         )
 
         for message in stream.messages:
-            print("🦧: ", end="")
+            print("🥷🏽: ", end="")
             for delta in message.text:
                 print(delta, end="", flush=True)
             print("\n", end="")
@@ -151,7 +151,7 @@ def run_agent_loop():
                     version="v3",
                 )
             for message in stream.messages:
-                print("🦧: ", end="")
+                print("🥷🏽: ", end="")
                 for delta in message.text:
                     print(delta, end="", flush=True)
                 print("\n", end="")
@@ -159,6 +159,7 @@ def run_agent_loop():
                 finalized = message.tool_calls.get()
                 if finalized:
                     for call in finalized:
+                        print(call)
                         print(f"tool calls: {call.get('name')}, {call.get('args')}")
 
 
