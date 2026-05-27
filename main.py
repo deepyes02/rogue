@@ -4,6 +4,7 @@ from utilities.load_model import load_model
 from utilities.search_tool import search_web
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.types import Command
+from langgraph.stream.run_stream import GraphRunStream
 from deepagents.backends import LocalShellBackend
 from deepagents import create_deep_agent
 import os
@@ -76,11 +77,6 @@ def run_agent_loop():
         checkpointer=checkpointer,
         skills=[skills_dir],
         memory=[memory_dir],
-        interrupt_on={
-            "write_file": True,
-            "edit_file": True,
-            "execute_command": True,
-        },
         subagents=[
             {
                 "name": "researcher",
@@ -109,60 +105,37 @@ def run_agent_loop():
         # This exposes the internal steps of the state machine, allowing for real-time observability.
         # Rather than using a blocking `agent.invoke()`, we use `agent.stream_events()`.
         # This is the cleanest, most resilient way to pluck tokens from Deep Agents.
-        stream = agent.stream_events(
+        stream : GraphRunStream = agent.stream_events(
             {"messages": [HumanMessage(content=user_input)]},
             config=config,
             version="v3",
         )
 
-        for message in stream.messages:
-            print("🥷🏽: ", end="")
-            for delta in message.text:
-                print(delta, end="", flush=True)
+        for name, item in stream.interleave("messages", "tool_calls", "subagents"):
+          ## Agent Level
+          if name == "messages":
+            for delta in item.text:
+              print(delta, end="", flush=True)
             print("\n", end="")
+            #agent tool calls
+          elif name == "tool_calls":
+            print(name, item)
+          ## Sub-agent level
+          elif name == "subagents":
+            print(name, item)
+            
+              
+        
+        # for message in stream.:
+        #     print("🥷🏽: ", end="")
+        #     for delta in message.text:
+        #         print(delta, end="", flush=True)
+        #     print("\n", end="")
 
-            finalized = message.tool_calls.get()
-            if finalized:
-                for call in finalized:
-                    print(f"tool calls: {call.get('name')}, {call.get('args')}")
-
-        # Check if agent paused for human approval (interrupt)
-        state = agent.get_state(config)
-        if state.next:
-            print("\n⚠️  Agent is waiting for your approval before making changes.")
-            print("   Press [Enter] to approve, or type 'reject' to cancel: ", end="")
-            try:
-                decision = input().strip().lower()
-            except (KeyboardInterrupt, EOFError):
-                print("\n👋 Goodbye!")
-                return
-
-            if decision == "reject" or decision == "r":
-                print("❌ Change rejected.")
-                stream = agent.stream_events(
-                    Command(resume={"decisions": [{"type": "reject"}]}),
-                    config=config,
-                    version="v3",
-                )
-            else:
-                print("✅ Change approved.")
-                stream = agent.stream_events(
-                    Command(resume={"decisions": [{"type": "approve"}]}),
-                    config=config,
-                    version="v3",
-                )
-            for message in stream.messages:
-                print("🥷🏽: ", end="")
-                for delta in message.text:
-                    print(delta, end="", flush=True)
-                print("\n", end="")
-
-                finalized = message.tool_calls.get()
-                if finalized:
-                    for call in finalized:
-                        print(call)
-                        print(f"tool calls: {call.get('name')}, {call.get('args')}")
-
+        #     finalized = message.tool_calls.get()
+        #     if finalized:
+        #         for call in finalized:
+        #             print(f"tool calls: {call.get('name')}, {call.get('args')}")
 
 if __name__ == "__main__":
     run_agent_loop()
