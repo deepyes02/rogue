@@ -76,5 +76,6 @@ Added interrupt functionality that pauses before the agent makes any code change
 
 - **Git remote:** Bitbucket (`git@bitbucket.org:tokuju/junior-software-developer.git`)
 - **SSH key:** `~/.ssh/smilesgit` — run `ssh-add ~/.ssh/smilesgit` before pushing if key is not loaded.
+- **Git commit attribution:** Local repo user is set to `Yeti (エチ)` / `yeti@rogue-ai.local` for commits made by the agent. Before pushing, restore to `deepesh` / `deepesh.dhakal@digitalwallet.co.jp` to keep the user's name on manual commits.
 
 ---
