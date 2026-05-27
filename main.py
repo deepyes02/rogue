@@ -114,18 +114,18 @@ def run_agent_loop():
         for name, item in stream.interleave("messages", "tool_calls", "subagents"):
           ## Agent Level
           if name == "messages":
-            print("\n😱"*10 + " Top level message: ")
+            print("\n" + "😱"*10 + " Top level message: ")
             print(name, item)
             for delta in item.text:
               print(delta, end="", flush=True)
             print("\n", end="")
             #agent tool calls
           elif name == "tool_calls":
-            print("\n#😱"*10 + " Top level Tool Call:\n")
+            print("\n" + "😱"*10 + " Top level Tool Call:\n")
             print(name, item)
           ## Sub-agent level
           elif name == "subagents":
-            print("\n#😱"*10 + " Subagent Level:\n")
+            print("\n" + "😱"*10 + " Subagent Level:\n")
             print(name, item)
             
               
