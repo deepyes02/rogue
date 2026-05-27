@@ -1,4 +1,5 @@
 from langchain_core.messages import HumanMessage
+from langchain_core.runnables import RunnableConfig
 from utilities.load_model import load_model
 from utilities.search_tool import search_web
 from langgraph.checkpoint.memory import MemorySaver
@@ -91,7 +92,7 @@ def run_agent_loop():
     )
 
     # --- 4. INTERACTIVE LOOP WITH LIVE OBSERVABILITY STREAMING ---
-    config = {"configurable": {"thread_id": "file-manager-session-001"}}
+    config: RunnableConfig = {"configurable": {"thread_id": "file-manager-session-001"}}
 
     while True:
         try:
