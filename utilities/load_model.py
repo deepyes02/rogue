@@ -19,7 +19,7 @@ def load_model():
             model=model_name,
             api_key=SecretStr(deepseek_api_key),
             temperature=0.2,
-            max_tokens=int(os.environ.get("MAX_TOKENS", 4096)),
+            max_completion_tokens=int(os.environ.get("MAX_TOKENS", 4096)),
         )
 
     if google_api_key and model_name.startswith("gemini"):
@@ -38,5 +38,5 @@ def load_model():
         top_p=0.95,
         presence_penalty=1.1,
         frequency_penalty=1.0,
-        max_tokens=int(os.environ.get("MAX_TOKENS", 4096)),
+        max_completion_tokens=int(os.environ.get("MAX_TOKENS", 4096)),
     )
