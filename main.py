@@ -127,8 +127,9 @@ def run_agent_loop():
             for delta in item.output_deltas:
               print(delta, end="", flush=True)
             print()
-            if hasattr(item, 'output'):
-              print(f"🧰 Tool Output: {item.output.content}")
+            # seems a bit redundant
+            # if hasattr(item, 'output'):
+              # print(f"🧰 Tool Output: {item.output.content}")
           ## Sub-agent level
           elif name == "subagents":
             print(f"\n{'😱'*3} Subagent => {name}: \n")

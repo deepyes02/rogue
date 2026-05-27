@@ -1,6 +1,18 @@
 # エチ 
 ### ジュニア・ソフトウェア・デベロッパー  
 Junior Software Developer. An autonomous operations engineering project powered by an AI agent named **Yeti** (Japanese: エチ).
+## Quickstart
+```bash
+cp .env.example .env
+```
+### Update values in .env
+```
+# example only
+MODEL="chat-gpt-05"
+OPENAI_BASE_URL="https://api.openai.com/v1"
+OPENAI_API_KEY="ok-xuzsasdfsdf"
+MAX_TOKENS="16384"
+```
 
 ## Overview
 エチ（Yeti）はターミナル上で動作します。ユーザーの指示に従い、それを実行に移すことができます。コミットの作成やプッシュ、テストの実行、さらには自身自身のコードベースのアップデートまでこなします。  
