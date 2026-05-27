@@ -5,6 +5,7 @@ from utilities.search_tool import search_web
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.types import Command
 from langgraph.stream.run_stream import GraphRunStream
+
 from deepagents.backends import LocalShellBackend
 from deepagents import create_deep_agent
 import os
@@ -110,25 +111,29 @@ def run_agent_loop():
             config=config,
             version="v3",
         )
-
+        # from langchain_core.language_models.chat_model_stream import ChatModelStream
+        
         for name, item in stream.interleave("messages", "tool_calls", "subagents"):
           ## Agent Level
           if name == "messages":
-            print("\n" + "😱"*10 + " Top level message: ")
-            print(name, item)
+            print(f"\n{"==="*3}")
             for delta in item.text:
               print(delta, end="", flush=True)
             print("\n", end="")
-            #agent tool calls
+            # agent tool calls
           elif name == "tool_calls":
-            print("\n" + "😱"*10 + " Top level Tool Call:\n")
-            print(name, item)
+            print(f"\n🔧 {item.tool_name} Top level Tool Calling \n=> {item.input}:\n")
+            # print(name, item)
+            for delta in item.output_deltas:
+              print(delta, end="", flush=True)
+            print()
+            if hasattr(item, 'output'):
+              print(f"🧰 Tool Output: {item.output.content}")
           ## Sub-agent level
           elif name == "subagents":
-            print("\n" + "😱"*10 + " Subagent Level:\n")
+            print(f"\n{'😱'*3} Subagent => {name}: \n")
             print(name, item)
             
-              
         
         # for message in stream.:
         #     print("🥷🏽: ", end="")
