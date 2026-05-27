@@ -79,3 +79,23 @@ Added interrupt functionality that pauses before the agent makes any code change
 - **Git commit attribution:** Local repo user is set to `Yeti (エチ)` / `yeti@rogue-ai.local` for commits made by the agent. Before pushing, restore to `deepesh` / `deepesh.dhakal@digitalwallet.co.jp` to keep the user's name on manual commits.
 
 ---
+
+
+### Extracting ToolCallStream and SubagentRunStream
+
+1. **Deconstructing ToolCallStream** (`name == "tool_calls"`)
+   When you use the top-level `stream.tool_calls` projection, it streams the entire lifecycle of the tools your coordinator is running.
+   A `ToolCallStream` object exposes these properties:
+   - `item.tool_name`: The string name of the tool (e.g., `'ls'`, `'execute'`).
+   - `item.input`: The arguments passed into the tool.
+   - `item.output_deltas`: An iterable stream of the tool's raw output chunks as they return (very useful for long-running terminal commands!).
+   - `item.output`: The final completed return value of the tool.
+   - `item.error`: Any execution error if the tool fails.
+
+2. **Deconstructing SubagentRunStream** (`name == "subagents"`)
+   The `SubagentRunStream` is a localized mirror of the main agent run. It has its own isolated scope, meaning it contains nested projections that you can loop through just like the parent agent.
+   A `SubagentRunStream` object exposes:
+   - `item.name`: The identifier of the subagent (e.g., `"researcher"`).
+   - `item.status`: Its current phase (`started`, `completed`, `failed`).
+   - `item.messages`: An iterable stream of the subagent's own LLM responses (`ChatModelStream`).
+   - `item.tool_calls`: An iterable stream of the tools the subagent is running (like `search_web`).

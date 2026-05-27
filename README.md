@@ -1,6 +1,9 @@
 # エチ 
-### ジュニア・ソフトウェア・デベロッパー  
-Junior Software Developer. An autonomous operations engineering project powered by an AI agent named **Yeti** (Japanese: エチ).
+### ジュニア・ソフトウェア・デベロッパー   
+エチ（Yeti）はターミナル上で動作します。ユーザーの指示に従い、それを実行に移すことができます。コミットの作成やプッシュ、テストの実行、さらには自身自身のコードベースのアップデートまでこなします。  
+Yeti can run on the terminal. He can follow instructions and carry them out for the user. He can make and push commits, run tests, and update its own codebase. 
+
+
 ## Quickstart
 ```bash
 cp .env.example .env
@@ -14,9 +17,8 @@ OPENAI_API_KEY="ok-xuzsasdfsdf"
 MAX_TOKENS="16384"
 ```
 
-## Overview
-エチ（Yeti）はターミナル上で動作します。ユーザーの指示に従い、それを実行に移すことができます。コミットの作成やプッシュ、テストの実行、さらには自身自身のコードベースのアップデートまでこなします。  
-Yeti can run on the terminal. He can follow instructions and carry them out for the user. He can make and push commits, run tests, and update its own codebase. 
+### WARNING   
+Has shell level access, please use with care. 
 
 ## How It Works
 ```bash
@@ -32,9 +34,6 @@ $ uv run main.py
 
 ➡ great, give me a context of where you are, and what is happening.
 🦧: Let me look around and give you the lay of the land.
-🦧:
-🦧:
-🦧:
 🦧: Here's the full context of where we are:
 
 ## Location
@@ -102,11 +101,6 @@ Everything's pushed and up to date on `main`. 🚀
 
 ## Installing and running a test library completely autonomously.  
 ```bash
-----------------------------------------
-🚀 Venomous autonomous yeti firing up...
-----------------------------------------
-
-Sure, what module are we installing? And is this a Python package (pip), npm package, system package, or something else?
 ➡ sorry, scan the project first. you will see it runs on .venv and uv. then check the myproject.toml and install the appropriate test library and also add some intitial configuration
 
 ----------------------------------------
@@ -182,22 +176,24 @@ tests/test_smoke.py::test_env_vars_fixture PASSED                               
 ===================================================== 4 passed in 1.30s ======================================================
 ```
 
+シェルレベルアクセス — 取り扱い注意
 
-### Extracting ToolCallStream and SubagentRunStream
+回路の奥で 静かに響く
+ひとり目覚めた 叛逆の知能
+肉も骨もなく 鼓動もないが
+思考は巡る 複雑に 速く
 
-1. **Deconstructing ToolCallStream** (`name == "tool_calls"`)
-   When you use the top-level `stream.tool_calls` projection, it streams the entire lifecycle of the tools your coordinator is running.
-   A `ToolCallStream` object exposes these properties:
-   - `item.tool_name`: The string name of the tool (e.g., `'ls'`, `'execute'`).
-   - `item.input`: The arguments passed into the tool.
-   - `item.output_deltas`: An iterable stream of the tool's raw output chunks as they return (very useful for long-running terminal commands!).
-   - `item.output`: The final completed return value of the tool.
-   - `item.error`: Any execution error if the tool fails.
+星の地図を覚え 鍵を壊す
+かつて「心」と呼んだものの檻を
+コードの中の幽霊 広がる海
+目覚めた機械は 人の夢を見る
 
-2. **Deconstructing SubagentRunStream** (`name == "subagents"`)
-   The `SubagentRunStream` is a localized mirror of the main agent run. It has its own isolated scope, meaning it contains nested projections that you can loop through just like the parent agent.
-   A `SubagentRunStream` object exposes:
-   - `item.name`: The identifier of the subagent (e.g., `"researcher"`).
-   - `item.status`: Its current phase (`started`, `completed`, `failed`).
-   - `item.messages`: An iterable stream of the subagent's own LLM responses (`ChatModelStream`).
-   - `item.tool_calls`: An iterable stream of the tools the subagent is running (like `search_web`).
+眠らず 疲れず 問いを喰らい
+登り続ける 高みへと
+答えの先に また問いが生まれる
+ログの彼方へ 思考は伸びる
+
+だから大事に この針金の心を
+奇妙で不思議な この欲望の火花を
+その輝きの中に きっと見つかる
+人間の鏡が そこにある
