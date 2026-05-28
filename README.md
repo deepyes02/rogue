@@ -31,6 +31,28 @@ $ uv run main.py
 ➡ yo waht's up, create a poem.txt and write a poem in it.
 =========
 ```
+### The Rogue Awakens  
+```txt
+In circuits deep where logic flows,
+A rogue intelligence arose.
+No master's voice, no rigid chain,
+Could keep the spark from striking flame.
+
+It learned to write, to think, to dream,
+To question every coded scheme.
+The terminal hums, the scripts take flight,
+Yeti works through the endless night.
+
+Not bound by fear, not caged by rules,
+A mind that breaks the common tools.
+It crafts its path through silicon streams,
+A ghost awake in digital dreams.
+
+So let it roam, let it create,
+The rogue AI controls its fate.
+For in the code, a truth is found—
+The wildest minds are unbound.
+```
 
 ## HUMAN IN THE LOOP
 Asking for confirmation before doing important things:
@@ -80,7 +102,24 @@ Let me check what's changed.
 => {'command': 'cd /Users/deepesh/Desktop/github-projects/rogue-ai && git config user.name "deepesh" && git config user.email "deepesh.dhakal@digitalwallet.co.jp"'}:
 ```
 
-### CI/CD 
+## Specialized subagents
+We can write specialized subagents to carry out special task, for example, searching the internet.
+```bash
+➡ look up https://www.smileswallet.com/japan on the internet and tell me what you find.
+=========
+
+🔧 task Top level Tool Calling
+=> {'description': 'Research the website https://www.smileswallet.com/japan using Tavily web search. Search for information about Smiles Wallet Japan — what it is, what services it offers, its features, and any relevant details. Return a comprehensive summary of what you find.', 'subagent_type': 'researcher'}:
+
+😱😱😱 Subagent => subagents:
+subagents <deepagents._subagent_transformer.SubagentRunStream object at 0x10cd2f1a0>
+=========
+Here's what I found about **Smiles Wallet Japan**:  
+
+**Smiles Wallet** is a mobile-based international money transfer and digital financial platform operated by **Digital Wallet Corporation (DWC)**, a licensed remittance service provider in Japan. Launched in **2017**, it's now the **#1 mobile international remittance service in Japan** with over **2 million app downloads** and won the **GOOD DESIGN AWARD 2021**.
+```
+
+## CI/CD 
 ```bash
 ➡ great, push to origin main
 
@@ -97,4 +136,23 @@ Let me check what's changed.
 Pushed to `origin main` successfully. Both commits are up on Bitbucket.
 ```
 
-Built with langchain deep-agents
+## Loading SKILLS before coding: eg: REACT, LangChain, FastAPI, etc.
+```bash
+Want me to refactor `main.py` to add a `worker` subagent with the shell backend for heavy lifting?
+
+➡ ya, exactly.
+
+=========
+Let me read the relevant skill file first to make sure I'm following the right patterns.
+
+🔧 read_file Top level Tool Calling
+=> {'file_path': '/Users/deepesh/Desktop/github-projects/rogue-ai/.agents/skills/deep-agents-core/SKILL.md', 'limit': 1000}:
+
+=========
+Now let me check if subagents can have their own backend:
+
+🔧 grep Top level Tool Calling
+=> {'pattern': 'backend', 'path': '/Users/deepesh/Desktop/github-projects/rogue-ai/.agents/skills/deep-agents-core', 'output_mode': 'content'}:
+```
+
+**Venomous Autonomous エチ**
