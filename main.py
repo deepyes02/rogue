@@ -78,6 +78,11 @@ def run_agent_loop():
         checkpointer=checkpointer,
         skills=[skills_dir],
         memory=[memory_dir],
+        interrupt_on={
+            "write_file": True,
+            "edit_file": True,
+            "execute_command": True,
+        },
         subagents=[
             {
                 "name": "researcher",
@@ -136,16 +141,44 @@ def run_agent_loop():
             print(name, item)
             
         
-        # for message in stream.:
-        #     print("🥷🏽: ", end="")
-        #     for delta in message.text:
-        #         print(delta, end="", flush=True)
-        #     print("\n", end="")
+        # Check if agent paused for human approval (interrupt)
+        state = agent.get_state(config)
+        if state.next:
+            print("\n⚠️  Agent is waiting for your approval before making changes.")
+            print("   Press [Enter] to approve, or type 'reject' to cancel: ", end="")
+            try:
+                decision = input().strip().lower()
+            except (KeyboardInterrupt, EOFError):
+                print("\n👋 Goodbye!")
+                return
 
-        #     finalized = message.tool_calls.get()
-        #     if finalized:
-        #         for call in finalized:
-        #             print(f"tool calls: {call.get('name')}, {call.get('args')}")
+            if decision == "reject" or decision == "r":
+                print("❌ Change rejected.")
+                resume_command = Command(resume={"decisions": [{"type": "reject"}]})
+            else:
+                print("✅ Change approved.")
+                resume_command = Command(resume={"decisions": [{"type": "approve"}]})
+
+            # Stream the resumed execution through the same interleave pattern
+            resume_stream: GraphRunStream = agent.stream_events(
+                resume_command,
+                config=config,
+                version="v3",
+            )
+            for name, item in resume_stream.interleave("messages", "tool_calls", "subagents"):
+                if name == "messages":
+                    print(f"\n{"==="*3}")
+                    for delta in item.text:
+                        print(delta, end="", flush=True)
+                    print("\n", end="")
+                elif name == "tool_calls":
+                    print(f"\n🔧 {item.tool_name} Top level Tool Calling \n=> {item.input}:\n")
+                    for delta in item.output_deltas:
+                        print(delta, end="", flush=True)
+                    print()
+                elif name == "subagents":
+                    print(f"\n{'😱'*3} Subagent => {name}: \n")
+                    print(name, item)
 
 if __name__ == "__main__":
     run_agent_loop()

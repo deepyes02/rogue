@@ -70,13 +70,18 @@ Added interrupt functionality that pauses before the agent makes any code change
 - **Import added:** `from langgraph.types import Command` for resuming execution after interrupt.
 - The agent pauses before writing files, editing files, or executing shell commands — giving the user a chance to review and approve/reject each action.
 
+### Post-Interrupt Resume Uses Streaming (Not Invoke)
+
+The post-interrupt resume flow was changed from `agent.invoke(Command(resume=...))` to `agent.stream_events(Command(resume=...), version="v3")` with the same `.interleave("messages", "tool_calls", "subagents")` pattern as the main loop. This ensures token deltas, tool calls, and subagent activity are printed in real-time after approval/rejection, rather than being hidden by a blocking invoke.
+
 ---
 
 ## Environment & Config
 
 - **Git remote:** Bitbucket (`git@bitbucket.org:tokuju/junior-software-developer.git`)
-- **SSH key:** `~/.ssh/smilesgit` — run `ssh-add ~/.ssh/smilesgit` before pushing if key is not loaded.
-- **Git commit attribution:** Local repo user is set to `Yeti (エチ)` / `yeti@rogue-ai.local` for commits made by the agent. Before pushing, restore to `deepesh` / `deepesh.dhakal@digitalwallet.co.jp` to keep the user's name on manual commits.
+- **Git commit attribution:** Set repo user to: `Yeti (エチ)` / `yeti@rogue-ai.local` for commits made by you. 
+- **Pushing code** Ask beforehand, use `~/.ssh/smilesgit` — run `ssh-add ~/.ssh/smilesgit` before pushing if key is not loaded.
+- Restore git to `deepesh` / `deepesh.dhakal@digitalwallet.co.jp` to keep the user's name on manual commits.
 
 ---
 
