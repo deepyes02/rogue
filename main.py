@@ -11,22 +11,11 @@ from deepagents import create_deep_agent
 import os
 import sys
 import warnings
-from dotenv import load_dotenv
 
 # Suppress LangChain experimental/beta warnings (e.g. v3 streaming protocol)
 from langchain_core._api import LangChainBetaWarning
 
 warnings.filterwarnings("ignore", category=LangChainBetaWarning)
-
-# 1. Importing deepagents primitives.
-# Notice how we don't need to import StateGraph, Node, or edge definitions!
-
-# Import MemorySaver from LangGraph to handle state checkpointing
-
-# Integrating the custom model loader
-
-# Load environment variables (e.g., OPENAI_API_KEY, DEEPSEEK_API_KEY)
-load_dotenv()
 
 
 def run_agent_loop():

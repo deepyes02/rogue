@@ -31,9 +31,9 @@ def load_model():
         )
 
     return ChatOpenAI(
-        base_url=os.environ.get("INFERENCE_API_URL"),
+        base_url=os.environ.get("OPEN_AI_COMPATIBLE_BASE_URL"),
         model=model_name,
-        api_key=SecretStr(os.environ.get("OPENAI_API_KEY") or "EMPTY"),
+        api_key=SecretStr(os.environ.get("OPEN_AI_COMPATIBLE_API_KEY") or "EMPTY"),
         temperature=0.2,
         top_p=0.95,
         presence_penalty=1.1,
