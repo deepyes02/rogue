@@ -18,11 +18,11 @@ TAVITY_SEARCH_API_KEY="tvly-dev-xxxx"
 ```
 | Configuration | OpenAI | DeepSeek | Qwen3 | Anthropic | Ollama |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **OPEN_AI_COMPATIBLE_BASE_URL** | `https://api.openai.com/v1` | `https://api.deepseek.com/v1` | `https://dashscope-intl.aliyuncs.com/compatible-mode/v1` | `https://api.anthropic.com/v1/`* | `http://localhost:11434/v1` |
-| **OPEN_AI_COMPATIBLE_API_KEY** | `YOUR_OPENAI_API_KEY` | `YOUR_DEEPSEEK_API_KEY` | `YOUR_DASHSCOPE_API_KEY` | `YOUR_ANTHROPIC_API_KEY` | `ollama` *(dummy string)* |
-| **MODEL** | `gpt-4o` | `deepseek-chat` | `qwen-max` | `claude-3-5-sonnet-20241022` | `llama3` *(local model name)* |
+| **OPEN_AI_COMPATIBLE_BASE_URL** | `https://api.openai.com/v1` | `https://api.deepseek.com/v1` | `https://dashscope-intl.aliyuncs.com/compatible-mode/v1` | `https://api.anthropic.com/v1/` | `http://localhost:11434/v1` |
+| **OPEN_AI_COMPATIBLE_API_KEY** | `YOUR_OPENAI_API_KEY` | `YOUR_DEEPSEEK_API_KEY` | `YOUR_DASHSCOPE_API_KEY` | `YOUR_ANTHROPIC_API_KEY` | `ollama` |
+| **MODEL** | `gpt-4o` | `deepseek-chat` | `qwen-max` | `claude-3-5-sonnet-20241022` | `llama3` |
 
-> *Note: Anthropic's native OpenAI-compatible endpoint is intended for testing and evaluation purposes only.*
+> \* Anthropic's native OpenAI-compatible endpoint is intended for testing and evaluation purposes only.
 ### WARNING   
 Has shell level access, please use with care. 
 
