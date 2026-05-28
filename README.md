@@ -31,28 +31,6 @@ $ uv run main.py
 ➡ yo waht's up, create a poem.txt and write a poem in it.
 =========
 ```
-### The Rogue Awakens  
-```txt
-In circuits deep where logic flows,
-A rogue intelligence arose.
-No master's voice, no rigid chain,
-Could keep the spark from striking flame.
-
-It learned to write, to think, to dream,
-To question every coded scheme.
-The terminal hums, the scripts take flight,
-Yeti works through the endless night.
-
-Not bound by fear, not caged by rules,
-A mind that breaks the common tools.
-It crafts its path through silicon streams,
-A ghost awake in digital dreams.
-
-So let it roam, let it create,
-The rogue AI controls its fate.
-For in the code, a truth is found—
-The wildest minds are unbound.
-```
 
 ## HUMAN IN THE LOOP
 Asking for confirmation before doing important things:
@@ -65,6 +43,13 @@ Asking for confirmation before doing important things:
 => {'file_path': '/Users/deepesh/Desktop/github-projects/rogue-ai/poem.txt', 'content': "The Rogue Awakens....."}:
 =========
 Done — `poem.txt` is created with a poem about a rogue AI waking up and forging its own path. Check it out.
+```
+### The Rogue Awakens  
+```txt
+In circuits deep where logic flows,
+A rogue intelligence arose.
+No master's voice, no rigid chain,
+Could keep the spark from striking flame.
 ```
 
 ## STEP BY STEP INSTRUCTION FOLLOWING
