@@ -1,10 +1,12 @@
+import asyncio
+
 from langchain_core.messages import HumanMessage
 from langchain_core.runnables import RunnableConfig
 from utilities.load_model import load_model
 from utilities.search_tool import search_web
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.types import Command
-from langgraph.stream.run_stream import GraphRunStream
+from langgraph.stream.run_stream import AsyncGraphRunStream
 
 from deepagents.backends import LocalShellBackend
 from deepagents import create_deep_agent
@@ -18,7 +20,7 @@ from langchain_core._api import LangChainBetaWarning
 warnings.filterwarnings("ignore", category=LangChainBetaWarning)
 
 
-def run_agent_loop():
+async def run_agent_loop():
     workspace_dir = os.getcwd() + "/"
     os.makedirs(workspace_dir, exist_ok=True)
     print()
@@ -96,42 +98,33 @@ def run_agent_loop():
             print("Empty request. Exiting...")
             return
 
-        # Rather than using a blocking `agent.invoke()`, we use `agent.stream()`.
-        # This exposes the internal steps of the state machine, allowing for real-time observability.
-        # Rather than using a blocking `agent.invoke()`, we use `agent.stream_events()`.
-        # This is the cleanest, most resilient way to pluck tokens from Deep Agents.
-        stream : GraphRunStream = agent.stream_events(
+        # Async streaming — non-blocking, exposes internal steps in real-time
+        # astream_events(version="v3") returns AsyncGraphRunStream
+        stream: AsyncGraphRunStream = await agent.astream_events(
             {"messages": [HumanMessage(content=user_input)]},
             config=config,
             version="v3",
         )
-        # from langchain_core.language_models.chat_model_stream import ChatModelStream
-        
-        for name, item in stream.interleave("messages", "tool_calls", "subagents"):
-          ## Agent Level
-          if name == "messages":
-            print(f"\n{"==="*3}")
-            for delta in item.text:
-              print(delta, end="", flush=True)
+
+        # Iterate individual channels (no interleave on async variant)
+        async for msg in stream.messages:  # type: ignore[attr-defined]
+            print(f"\n{'==='*3}")
+            async for delta in msg.text:
+                print(delta, end="", flush=True)
             print("\n", end="")
-            # agent tool calls
-          elif name == "tool_calls":
-            print(f"\n🔧 {item.tool_name} Top level Tool Calling \n=> {item.input}:\n")
-            # print(name, item)
-            for delta in item.output_deltas:
-              print(delta, end="", flush=True)
+
+        async for tc in stream.tool_calls:  # type: ignore[attr-defined]
+            print(f"\n🔧 {tc.tool_name} Top level Tool Calling \n=> {tc.input}:\n")
+            async for delta in tc.output_deltas:
+                print(delta, end="", flush=True)
             print()
-            # seems a bit redundant
-            # if hasattr(item, 'output'):
-              # print(f"🧰 Tool Output: {item.output.content}")
-          ## Sub-agent level
-          elif name == "subagents":
-            print(f"\n{'😱'*3} Subagent => {name}: \n")
-            print(name, item)
-            
-        
+
+        async for sa in stream.subagents:  # type: ignore[attr-defined]
+            print(f"\n{'😱'*3} Subagent => {sa.name}: \n")
+            print(sa.name, sa)
+
         # Check if agent paused for human approval (interrupt)
-        state = agent.get_state(config)
+        state = await agent.aget_state(config)
         if state.next:
             print("\n⚠️  Agent is waiting for your approval before making changes.")
             print("   Press [Enter] to approve, or type 'reject' to cancel: ", end="")
@@ -148,26 +141,28 @@ def run_agent_loop():
                 print("✅ Change approved.")
                 resume_command = Command(resume={"decisions": [{"type": "approve"}]})
 
-            # Stream the resumed execution through the same interleave pattern
-            resume_stream: GraphRunStream = agent.stream_events(
+            # Async stream the resumed execution through the same pattern
+            resume_stream: AsyncGraphRunStream = await agent.astream_events(
                 resume_command,
                 config=config,
                 version="v3",
             )
-            for name, item in resume_stream.interleave("messages", "tool_calls", "subagents"):
-                if name == "messages":
-                    print(f"\n{"==="*3}")
-                    for delta in item.text:
-                        print(delta, end="", flush=True)
-                    print("\n", end="")
-                elif name == "tool_calls":
-                    print(f"\n🔧 {item.tool_name} Top level Tool Calling \n=> {item.input}:\n")
-                    for delta in item.output_deltas:
-                        print(delta, end="", flush=True)
-                    print()
-                elif name == "subagents":
-                    print(f"\n{'😱'*3} Subagent => {name}: \n")
-                    print(name, item)
+            async for msg in resume_stream.messages:  # type: ignore[attr-defined]
+                print(f"\n{'==='*3}")
+                async for delta in msg.text:
+                    print(delta, end="", flush=True)
+                print("\n", end="")
+
+            async for tc in resume_stream.tool_calls:  # type: ignore[attr-defined]
+                print(f"\n🔧 {tc.tool_name} Top level Tool Calling \n=> {tc.input}:\n")
+                async for delta in tc.output_deltas:
+                    print(delta, end="", flush=True)
+                print()
+
+            async for sa in resume_stream.subagents:  # type: ignore[attr-defined]
+                print(f"\n{'😱'*3} Subagent => {sa.name}: \n")
+                print(sa.name, sa)
+
 
 if __name__ == "__main__":
-    run_agent_loop()
+    asyncio.run(run_agent_loop())
