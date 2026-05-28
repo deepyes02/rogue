@@ -24,3 +24,5 @@ agent-filesystem/*
 
 log.txt
 agent_events.txt
+database
+.db/

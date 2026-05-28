@@ -4,7 +4,7 @@ from langchain_core.messages import HumanMessage
 from langchain_core.runnables import RunnableConfig
 from utilities.load_model import load_model
 from utilities.search_tool import search_web
-from langgraph.checkpoint.memory import MemorySaver
+from utilities.sqlite_store import get_checkpointer
 from langgraph.types import Command
 from langgraph.stream.run_stream import AsyncGraphRunStream
 
@@ -90,8 +90,8 @@ async def run_agent_loop():
         4. SUMMARY: Once verified, provide a clean summary of exactly what files were created or modified.
     """
 
-    # Initialize MemorySaver checkpointer to manage conversational states and enable `get_state()` calls.
-    checkpointer = MemorySaver()
+    # Initialize SQLite checkpointer to persist conversational state across restarts.
+    checkpointer = await get_checkpointer()
 
     # Path to the skills directory for on-demand skill loading
     skills_dir = os.path.join(workspace_dir, ".agents/skills")
