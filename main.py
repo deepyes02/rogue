@@ -20,6 +20,48 @@ from langchain_core._api import LangChainBetaWarning
 warnings.filterwarnings("ignore", category=LangChainBetaWarning)
 
 
+async def _stream_messages(projection):
+    """Consume message projections concurrently."""
+    async for msg in projection:
+        print(f"\n{'==='*3}")
+        async for delta in msg.text:
+            print(delta, end="", flush=True)
+        print("\n", end="")
+
+
+async def _stream_tool_calls(projection):
+    """Consume tool call projections concurrently."""
+    async for tc in projection:
+        print(f"\n🔧 {tc.tool_name} => {tc.input}:\n")
+        async for delta in tc.output_deltas:
+            print(delta, end="", flush=True)
+        print()
+
+
+async def _stream_subagents(projection):
+    """Consume subagent projections and drill into their inner streams."""
+    async for sa in projection:
+        print(f"\n{'😱'*3} Subagent => {sa.name} (status: {sa.status}):\n")
+
+        async def _inner():
+            async with asyncio.TaskGroup() as inner_tg:
+                inner_tg.create_task(_stream_messages(sa.messages))  # type: ignore[attr-defined]
+                inner_tg.create_task(_stream_tool_calls(sa.tool_calls))  # type: ignore[attr-defined]
+
+        await _inner()
+
+        if sa.error:
+            print(f"  ❌ [{sa.name}] error: {sa.error}")
+
+
+async def _consume_stream(stream: AsyncGraphRunStream) -> None:
+    """Consume all three projections concurrently so they interleave."""
+    async with asyncio.TaskGroup() as tg:
+        tg.create_task(_stream_messages(stream.messages))  # type: ignore[attr-defined]
+        tg.create_task(_stream_tool_calls(stream.tool_calls))  # type: ignore[attr-defined]
+        tg.create_task(_stream_subagents(stream.subagents))  # type: ignore[attr-defined]
+
+
 async def run_agent_loop():
     workspace_dir = os.getcwd() + "/"
     os.makedirs(workspace_dir, exist_ok=True)
@@ -38,12 +80,6 @@ async def run_agent_loop():
         sys.exit(1)
 
     # --- 3. CONFIGURE THE DEEP AGENT HARNESS ---
-    # Instead of defining distinct Nodes (generator, executor, verifier, summarizer),
-    # we configure the system prompt to guide the ReAct loop.
-    # The LocalShellBackend automatically injects highly-optimized system tools:
-    # - `read_file`: Safe text-file streaming
-    # - `write_file`: Creating/editing files
-    # - `execute_command`: Live terminal shell execution
     system_prompt = f"""
         You are an autonomous operations engineer Yeti, (Japanese: エチ).
         Security: Make sure you are always executing commands on {workspace_dir} only.
@@ -106,22 +142,9 @@ async def run_agent_loop():
             version="v3",
         )
 
-        # Iterate individual channels (no interleave on async variant)
-        async for msg in stream.messages:  # type: ignore[attr-defined]
-            print(f"\n{'==='*3}")
-            async for delta in msg.text:
-                print(delta, end="", flush=True)
-            print("\n", end="")
-
-        async for tc in stream.tool_calls:  # type: ignore[attr-defined]
-            print(f"\n🔧 {tc.tool_name} Top level Tool Calling \n=> {tc.input}:\n")
-            async for delta in tc.output_deltas:
-                print(delta, end="", flush=True)
-            print()
-
-        async for sa in stream.subagents:  # type: ignore[attr-defined]
-            print(f"\n{'😱'*3} Subagent => {sa.name}: \n")
-            print(sa.name, sa)
+        # Consume all three projections concurrently so messages,
+        # tool_calls, and subagents interleave in real-time.
+        await _consume_stream(stream)
 
         # Check if agent paused for human approval (interrupt)
         state = await agent.aget_state(config)
@@ -147,21 +170,7 @@ async def run_agent_loop():
                 config=config,
                 version="v3",
             )
-            async for msg in resume_stream.messages:  # type: ignore[attr-defined]
-                print(f"\n{'==='*3}")
-                async for delta in msg.text:
-                    print(delta, end="", flush=True)
-                print("\n", end="")
-
-            async for tc in resume_stream.tool_calls:  # type: ignore[attr-defined]
-                print(f"\n🔧 {tc.tool_name} Top level Tool Calling \n=> {tc.input}:\n")
-                async for delta in tc.output_deltas:
-                    print(delta, end="", flush=True)
-                print()
-
-            async for sa in resume_stream.subagents:  # type: ignore[attr-defined]
-                print(f"\n{'😱'*3} Subagent => {sa.name}: \n")
-                print(sa.name, sa)
+            await _consume_stream(resume_stream)
 
 
 if __name__ == "__main__":
