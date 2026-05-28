@@ -10,14 +10,14 @@ dotenv.load_dotenv()
 def load_model():
     model_name = os.environ.get("MODEL", "qwen2.5-coder:latest")
     google_api_key = os.environ.get("GOOGLE_AI_STUDIO_KEY")
-    deepseek_api_key = os.environ.get("DEEPSEEK_API_KEY")
-    openai_base_url = os.environ.get("OPENAI_BASE_URL")
+    open_ai_compatible_api_key = os.environ.get("OPEN_AI_COMPATIBLE_API_KEY")
+    open_ai_compatible_base_url = os.environ.get("OPEN_AI_COMPATIBLE_BASE_URL")
 
-    if deepseek_api_key and model_name.startswith("deepseek"):
+    if open_ai_compatible_api_key and model_name.startswith("deepseek"):
         return ChatOpenAI(
-            base_url=openai_base_url,
+            base_url=open_ai_compatible_base_url,
             model=model_name,
-            api_key=SecretStr(deepseek_api_key),
+            api_key=SecretStr(open_ai_compatible_api_key),
             temperature=0.2,
             max_completion_tokens=int(os.environ.get("MAX_TOKENS", 4096)),
         )
