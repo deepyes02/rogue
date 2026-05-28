@@ -3,18 +3,18 @@
 エチ（Yeti）はターミナル上で動作します。ユーザーの指示に従い、それを実行に移すことができます。コミットの作成やプッシュ、テストの実行、さらには自身自身のコードベースのアップデートまでこなします。  
 Yeti can run on the terminal. He can follow instructions and carry them out for the user. He can make and push commits, run tests, and update its own codebase. 
 
-
 ## Quickstart
 ```bash
 cp .env.example .env
 ```
 ### Update values in .env
 ```
-# example only
-MODEL="chat-gpt-05"
+MODEL="gpt-4o"
 OPENAI_BASE_URL="https://api.openai.com/v1"
 OPENAI_API_KEY="ok-xuzsasdfsdf"
 MAX_TOKENS="16384"
+## for searching the internet https://www.tavily.com/
+TAVITY_SEARCH_API_KEY="tvly-dev-xxxx"
 ```
 
 ### WARNING   
