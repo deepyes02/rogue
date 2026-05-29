@@ -37,7 +37,7 @@ Has shell level access, please use with care.
 $ uv run main.py
 
 ============================================================
-🚀 Venomous autonomous yeti firing up... /Users/deepesh/Desktop/github-projects/rogue-ai/
+🚀 Venomous autonomous yeti firing up... /Users/deepesh/Desktop/smiles-projects/rogue-ai/
 ============================================================
 
 ➡ yo waht's up, create a poem.txt and write a poem in it.
@@ -52,7 +52,7 @@ Asking for confirmation before doing important things:
 ✅ Change approved.
 
 🔧 write_file Top level Tool Calling
-=> {'file_path': '/Users/deepesh/Desktop/github-projects/rogue-ai/poem.txt', 'content': "The Rogue Awakens....."}:
+=> {'file_path': '/Users/deepesh/Desktop/smiles-projects/rogue-ai/poem.txt', 'content': "The Rogue Awakens....."}:
 =========
 Done — `poem.txt` is created with a poem about a rogue AI waking up and forging its own path. Check it out.
 ```
@@ -143,13 +143,13 @@ Want me to refactor `main.py` to add a `worker` subagent with the shell backend 
 Let me read the relevant skill file first to make sure I'm following the right patterns.
 
 🔧 read_file Top level Tool Calling
-=> {'file_path': '/Users/deepesh/Desktop/github-projects/rogue-ai/.agents/skills/deep-agents-core/SKILL.md', 'limit': 1000}:
+=> {'file_path': '/Users/deepesh/Desktop/smiles-projects/rogue-ai/.agents/skills/deep-agents-core/SKILL.md', 'limit': 1000}:
 
 =========
 Now let me check if subagents can have their own backend:
 
 🔧 grep Top level Tool Calling
-=> {'pattern': 'backend', 'path': '/Users/deepesh/Desktop/github-projects/rogue-ai/.agents/skills/deep-agents-core', 'output_mode': 'content'}:
+=> {'pattern': 'backend', 'path': '/Users/deepesh/Desktop/smiles-projects/rogue-ai/.agents/skills/deep-agents-core', 'output_mode': 'content'}:
 ```
 
 **Venomous Autonomous エチ**
