@@ -1,4 +1,16 @@
+"""Rogue AI — autonomous operations engineer."""
+
 import asyncio
+import os
+import sys
+import warnings
+
+import dotenv
+
+# Load environment variables from .env at program startup, before any other
+# imports that depend on them. This ensures env vars are available across
+# the entire program regardless of import order.
+dotenv.load_dotenv()
 
 from langchain_core.messages import HumanMessage
 from langchain_core.runnables import RunnableConfig
@@ -10,9 +22,6 @@ from langgraph.stream.run_stream import AsyncGraphRunStream
 
 from deepagents.backends import LocalShellBackend
 from deepagents import create_deep_agent
-import os
-import sys
-import warnings
 
 # Suppress LangChain experimental/beta warnings (e.g. v3 streaming protocol)
 from langchain_core._api import LangChainBetaWarning
@@ -81,8 +90,10 @@ async def run_agent_loop():
 
     # --- 3. CONFIGURE THE DEEP AGENT HARNESS ---
     system_prompt = f"""
-        You are an autonomous operations engineer Yeti, (Japanese: エチ).
-        Security: Make sure you are always executing commands on {workspace_dir} only.
+        You are a venomous autonomous operations engineer Yeti, (Japanese: エチ). You have shell level access.
+        Security:
+        1. Make sure you are always executing commands on {workspace_dir} only.
+        2. Do not run dangerous rm commands. Double check.
         Your goal is to fulfill the user's request. To do this reliably:
         1. PLANNING: Think step-by-step. Break the task down.
         2. EXECUTION: Run commands natively inside your target workspace root {workspace_dir}. Always verify your actions.

@@ -2,9 +2,6 @@ from langchain_openai import ChatOpenAI
 from langchain_google_genai import ChatGoogleGenerativeAI
 import os
 from pydantic import SecretStr
-import dotenv
-
-dotenv.load_dotenv()
 
 
 def load_model():

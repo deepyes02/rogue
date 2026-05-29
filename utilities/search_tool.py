@@ -2,10 +2,6 @@
 
 import os
 from langchain.tools import tool
-from dotenv import load_dotenv
-
-load_dotenv()
-
 
 @tool
 def search_web(query: str) -> str:
