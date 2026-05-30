@@ -1,7 +1,4 @@
-# エチ 
-### ジュニア・ソフトウェア・デベロッパー   
-エチ（Yeti）はターミナル上で動作します。ユーザーの指示に従い、それを実行に移すことができます。コミットの作成やプッシュ、テストの実行、さらには自身自身のコードベースのアップデートまでこなします。  
-Yeti can run on the terminal. He can follow instructions and carry them out for the user. He can make and push commits, run tests, and update its own codebase. 
+Rogue can run on the terminal. He can follow instructions and carry them out for the user. He can make and push commits, run tests, and update its own codebase. 
 
 ## Quickstart
 ```bash
@@ -17,20 +14,13 @@ MAX_TOKENS="16384"
 TAVITY_SEARCH_API_KEY="tvly-dev-xxxx"
 ```
 
-
 | Provider | OPEN_AI_COMPATIBLE_BASE_URL | OPEN_AI_COMPATIBLE_API_KEY | MODEL |
 | :--- | :--- | :--- | :--- |
 | **OpenAI** | `https://api.openai.com/v1` | `YOUR_OPENAI_API_KEY` | `gpt-4o` |
 | **DeepSeek** | `https://api.deepseek.com/v1` | `YOUR_DEEPSEEK_API_KEY` | `deepseek-chat` |
 | **Qwen3** | `https://dashscope-intl.aliyuncs.com/compatible-mode/v1` | `YOUR_DASHSCOPE_API_KEY` | `qwen-max` |
-| **Anthropic** | `https://api.anthropic.com/v1/` | `YOUR_ANTHROPIC_API_KEY` | `claude-3-5-sonnet-20241022` |
 | **Ollama** | `http://localhost:11434/v1` | `ollama` | `llama3` |
 
-> *Note: Anthropic's native OpenAI-compatible endpoint is intended for testing and evaluation purposes only.*
-
-
-### WARNING   
-Has shell level access, please use with care. 
 
 ## How It Works
 ```bash
@@ -40,7 +30,7 @@ $ uv run main.py
 🚀 Venomous autonomous yeti firing up... /Users/deepesh/Desktop/smiles-projects/rogue-ai/
 ============================================================
 
-➡ yo waht's up, create a poem.txt and write a poem in it.
+➡ yo what's up, create a poem.txt and write a poem in it.
 =========
 ```
 
@@ -102,18 +92,27 @@ Let me check what's changed.
 ## Specialized subagents
 We can write specialized subagents to carry out special task, for example, searching the internet.
 ```bash
-➡ look up https://www.smileswallet.com/japan on the internet and tell me what you find.
+➡ bro, look up the internet for today's top news in Tokyo.
 =========
 
-🔧 task Top level Tool Calling
-=> {'description': 'Research the website https://www.smileswallet.com/japan using Tavily web search. Search for information about Smiles Wallet Japan — what it is, what services it offers, its features, and any relevant details. Return a comprehensive summary of what you find.', 'subagent_type': 'researcher'}:
-
-😱😱😱 Subagent => subagents:
-subagents <deepagents._subagent_transformer.SubagentRunStream object at 0x10cd2f1a0>
+🔧 task => {'description': "Search the web for today's top news in Tokyo, Japan. Use Tavily search to find the latest breaking news, major stories, and headlines from Tokyo today. Return a concise summary of the top 5-7 news stories with brief descriptions and sources.", 'subagent_type': 'researcher'}:
+😱😱😱 Subagent => researcher (status: started):
 =========
-Here's what I found about **Smiles Wallet Japan**:  
+I'll search for today's top news in Tokyo, Japan using multiple queries to get comprehensive coverage.
+🔧 search_web => {'query': 'Tokyo Japan top news today 2025'}:
+🔧 search_web => {'query': 'Tokyo breaking news today headlines'}:
 
-**Smiles Wallet** is a mobile-based international money transfer and digital financial platform operated by **Digital Wallet Corporation (DWC)**, a licensed remittance service provider in Japan. Launched in **2017**, it's now the **#1 mobile international remittance service in Japan** with over **2 million app downloads** and won the **GOOD DESIGN AWARD 2021**.
+=========
+Here is a concise summary of today's top news stories from Tokyo, Japan:
+---
+## 🗞️ Top News in Tokyo — May 30, 2026
+### 1. 🏪 Ginza Mall Spraying Incident Leaves Dozens Injured
+A man sprayed an unidentified substance (believed to be pepper spray) inside the **Ginza Six** luxury shopping complex in Tokyo's upscale Ginza district on May 25. Around **20–26 people** were taken to hospitals complaining of burning throats and breathing discomfort. Emergency crews in hazmat suits responded, and the suspect fled the scene. Police are investigating.
+- **Sources:** [CBS News](https://www.cbsnews.com/news/japan-tokyo-spraying-wounded-mall-luxury), [Euronews](https://www.euronews.com/video/2026/05/25/panic-at-tokyo-luxury-mall-after-man-sprays-unidentified-substance), [Kyodo News](https://english.kyodonews.net/articles/-/77004)
+
+### 2. 📉 Japan's Population Falls by Record 3.09 Million (2025 Census)
+Japan's population dropped to **123,049,524** as of October 2025 — a record decline of **3.09 million** (2.5%) over five years. Only **Tokyo** (+199,000) and **Okinawa** (+1,000) saw population growth. Japan is now the **12th most populous country**, down from 11th.
+- **Sources:** .....
 ```
 
 ## CI/CD 
