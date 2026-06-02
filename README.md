@@ -1,154 +1,187 @@
-Rogue can run on the terminal. He can follow instructions and carry them out for the user. He can make and push commits, run tests, and update its own codebase. 
+# Rogue AI — Autonomous Terminal Agent
 
-## Quickstart
+Rogue is a Python-based autonomous agent that runs directly in the terminal. It interprets natural language instructions into executable actions — writing code, running shell commands, managing files, searching the web, and interacting with Git. It processes each request through a plan → execute → verify loop with real-time streaming observability.
+
+## Architecture
+
+```
+User Input  →  DeepAgent (LangGraph)  →  Concurrent Stream Consumers
+                   │                          ├─ Messages
+                   ├─ LocalShellBackend       ├─ Tool Calls
+                   ├─ Skills Directory         └─ Subagents
+                   ├─ SQLite Checkpointer
+                   └─ Subagents (researcher, ...)
+```
+
+| Component | Technology | Purpose |
+|-----------|-----------|---------|
+| Agent framework | [DeepAgents](https://github.com/langchain-ai/deepagents) + LangGraph | Orchestration, tool calling, subagents |
+| Model layer | LangChain (`ChatOpenAI`, `ChatGoogleGenerativeAI`) | Multi-provider LLM dispatch |
+| Shell sandbox | `LocalShellBackend` | Confines all shell/file operations to workspace root |
+| Persistence | `AsyncSqliteSaver` (aiosqlite) | Survives restarts, stores agent state |
+| Web search | Tavily API | Researcher subagent for live information |
+| Streaming | `AsyncGraphRunStream` (v3 protocol) | Real-time interleaved output (messages, tools, subagents) |
+| CLI | `rich` | Syntax-highlighted output, progress bars, formatted panels |
+
+## Getting Started
+
+### Prerequisites
+
+- **Python ≥ 3.12** (managed via `.python-version`)
+- **[uv](https://docs.astral.sh/uv/)** — fast Python package manager and runner
+- An API key from one of the supported providers (see below)
+
+### 1. Clone and install
+
+```bash
+git clone <repo-url> rogue-ai
+cd rogue-ai
+uv sync
+```
+
+`uv sync` reads `pyproject.toml` and `uv.lock`, creates a virtual environment, and installs all pinned dependencies.
+
+### 2. Configure environment
+
 ```bash
 cp .env.example .env
 ```
-### Update values in .env
-```
-MODEL="gpt-4o"
-OPENAI_BASE_URL="https://api.openai.com/v1"
-OPENAI_API_KEY="ok-xuzsasdfsdf"
+
+Open `.env` and fill in the required values. At minimum you need a model provider:
+
+```ini
+# Provider: choose one of the supported combinations below
+OPEN_AI_COMPATIBLE_BASE_URL="https://api.deepseek.com/v1"
+OPEN_AI_COMPATIBLE_API_KEY="sk-xxx"
+MODEL="deepseek-chat"
 MAX_TOKENS="16384"
-## for searching the internet https://www.tavily.com/
+
+# Optional: web search (get a free key at https://tavily.com)
 TAVITY_SEARCH_API_KEY="tvly-dev-xxxx"
+
+# Optional: observability via LangSmith
+LANGSMITH_TRACING=true
+LANGSMITH_API_KEY="ls__xxx"
+LANGSMITH_PROJECT="rogue-ai"
 ```
 
-| Provider | OPEN_AI_COMPATIBLE_BASE_URL | OPEN_AI_COMPATIBLE_API_KEY | MODEL |
-| :--- | :--- | :--- | :--- |
-| **OpenAI** | `https://api.openai.com/v1` | `YOUR_OPENAI_API_KEY` | `gpt-4o` |
-| **DeepSeek** | `https://api.deepseek.com/v1` | `YOUR_DEEPSEEK_API_KEY` | `deepseek-chat` |
-| **Qwen3** | `https://dashscope-intl.aliyuncs.com/compatible-mode/v1` | `YOUR_DASHSCOPE_API_KEY` | `qwen-max` |
-| **Ollama** | `http://localhost:11434/v1` | `ollama` | `llama3` |
+### 3. Run
 
-
-## How It Works
 ```bash
-$ uv run main.py
-
-============================================================
-🚀 Venomous autonomous yeti firing up... /Users/deepesh/Desktop/smiles-projects/rogue-ai/
-============================================================
-
-➡ yo what's up, create a poem.txt and write a poem in it.
-=========
+uv run main.py
 ```
 
-## HUMAN IN THE LOOP
-Asking for confirmation before doing important things:
-```bash
+You'll see the agent boot and drop into an interactive prompt:
+
+```
+============================================================
+🚀 Venomous autonomous yeti firing up... /Users/deepesh/Desktop/rogue-ai/
+============================================================
+
+➡
+```
+
+Type a natural language request and the agent will plan, execute, and verify it.
+
+### Supported Model Providers
+
+| Provider | `OPEN_AI_COMPATIBLE_BASE_URL` | `MODEL` | Notes |
+|----------|-------------------------------|---------|-------|
+| **OpenAI** | `https://api.openai.com/v1` | `gpt-4o` | Requires `OPEN_AI_COMPATIBLE_API_KEY` |
+| **DeepSeek** | `https://api.deepseek.com/v1` | `deepseek-chat` | Triggers DeepSeek-specific path |
+| **Google Gemini** | — | `gemini-2.0-flash` | Requires `GOOGLE_AI_STUDIO_KEY` (not OpenAI-compatible) |
+| **Qwen (DashScope)** | `https://dashscope-intl.aliyuncs.com/compatible-mode/v1` | `qwen-max` | Requires `OPEN_AI_COMPATIBLE_API_KEY` |
+| **Ollama (local)** | `http://localhost:11434/v1` | `llama3` or `qwen2.5-coder:latest` | Requires `OPEN_AI_COMPATIBLE_API_KEY` (can be any value, e.g. `ollama`) |
+
+The model loader in [`utilities/load_model.py`](utilities/load_model.py) dispatches to the correct LangChain class based on the `MODEL` prefix and available environment variables.
+
+## Features
+
+### Human-in-the-Loop Approval
+
+The agent pauses before executing shell commands, writing files, or editing files. Each write/execute operation requires explicit approval:
+
+```
 ⚠️  Agent is waiting for your approval before making changes.
    Press [Enter] to approve, or type 'reject' to cancel:
 ✅ Change approved.
-
-🔧 write_file Top level Tool Calling
-=> {'file_path': '/Users/deepesh/Desktop/smiles-projects/rogue-ai/poem.txt', 'content': "The Rogue Awakens....."}:
-=========
-Done — `poem.txt` is created with a poem about a rogue AI waking up and forging its own path. Check it out.
-```
-### The Rogue Awakens  
-```txt
-In circuits deep where logic flows,
-A rogue intelligence arose.
-No master's voice, no rigid chain,
-Could keep the spark from striking flame.
 ```
 
-## STEP BY STEP INSTRUCTION FOLLOWING
+Interrupts are configured in [`main.py`](main.py) via `interrupt_on={"write_file": True, "edit_file": True, "execute_command": True}`.
+
+### Specialized Subagents
+
+The agent can delegate to subagents for specific tasks. The built-in `researcher` subagent uses Tavily to search the web:
+
+```
+➡ search for today's top AI news
+# The agent spawns a researcher subagent with Tavily search
+```
+
+Subagents are defined in [`main.py`](main.py) as a list of `{name, description, system_prompt, tools}` configurations.
+
+### On-Demand Skills
+
+Skills live in `.agents/skills/` and are loaded by the agent at runtime. When a task requires domain knowledge (e.g., React patterns, LangChain idioms, FastAPI conventions), the agent reads the relevant skill file before writing code.
+
+### Git Operations
+
+The agent can stage, commit, and push changes — it temporarily switches the local Git config to its own identity before committing, then restores the user's config afterward.
+
+### Workspace Sandboxing
+
+All shell commands and file operations are confined to the project root directory via `LocalShellBackend(root_dir=workspace_dir, virtual_mode=False)`. The agent's system prompt explicitly instructs it to operate only within this boundary.
+
+## Stream Architecture
+
+The main loop in [`main.py`](main.py) uses LangGraph's v3 streaming protocol (`AsyncGraphRunStream`) with three concurrent consumers:
+
+| Stream | Contents |
+|--------|----------|
+| `stream.messages` | Agent thinking and response text, streamed token-by-token |
+| `stream.tool_calls` | Tool name, input, and output deltas for each invocation |
+| `stream.subagents` | Subagent status, their inner messages and tool calls |
+
+All three streams interleave in real time via `asyncio.TaskGroup`, giving full observability into the agent's internal reasoning, tool usage, and delegated work.
+
+## Project Structure
+
+```
+rogue-ai/
+├── main.py                  # Entry point: async agent loop with streaming
+├── pyproject.toml           # Dependencies and tool config (pytest, coverage)
+├── .env.example             # Environment variable template
+├── utilities/
+│   ├── load_model.py        # Multi-provider LLM factory
+│   ├── search_tool.py       # Tavily web search tool
+│   ├── sqlite_store.py      # Async SQLite checkpointer singleton
+│   ├── agent_ui.py          # Rich terminal UI helpers
+│   └── terminal.py          # Standalone LangGraph file-manager agent
+├── .agents/skills/          # On-demand skill files loaded at runtime
+├── .claude/skills/          # Claude Code integration skills (GitNexus)
+├── tests/
+│   └── test_load_model.py   # load_model() tests (DeepSeek, Gemini, fallback)
+└── MEMORY.md                # Agent persistent memory
+```
+
+## Development
+
+### Run tests
+
 ```bash
-=========
-The local git config is set to `deepesh` right now. Let me switch it to Yeti's profile for this commit, then switch it back after.
-
-🔧 execute Top level Tool Calling
-=> {'command': 'cd /Users/deepesh/Desktop/github-projects/rogue-ai && git config user.name "Yeti (エチ)" && git config user.email "yeti@rogue-ai.local" && git add poem.txt && git commit -m "Add poem.txt — a poem about the rogue AI"'}:  
-
-=========
-
-Now restoring your original git profile:
+uv run pytest
 ```
 
-## TOOL CALLING
+Tests use `pytest` with `monkeypatch` for environment isolation. Coverage configuration is in `pyproject.toml` under `[tool.coverage.run]`.
+
+### Run the standalone file-manager agent
+
+An alternative LangGraph-based agent (generator → executor → verifier → summarizer with retry logic) is available at [`utilities/terminal.py`](utilities/terminal.py):
+
 ```bash
-=========
-Done. Committed as **Yeti (エチ)** with `yeti@rogue-ai.local`, then restored your original git profile.
-
-➡ great I made some changes in memory and the changes that you have made in main, add and commit both.
-
-=========
-Let me check what's changed.
-
-🔧 execute Top level Tool Calling
-=> {'command': 'cd /Users/deepesh/Desktop/github-projects/rogue-ai && git status'}:
-
-=========
-🔧 execute Top level Tool Calling
-=> {'command': 'cd /Users/deepesh/Desktop/github-projects/rogue-ai && git config user.name "Yeti (エチ)" && git config user.email "yeti@rogue-ai.local" && git add MEMORY.md main.py && git commit -m "Update MEMORY.md and main.py"'}:
-
-=========
-🔧 execute Top level Tool Calling
-=> {'command': 'cd /Users/deepesh/Desktop/github-projects/rogue-ai && git config user.name "deepesh" && git config user.email "deepesh.dhakal@digitalwallet.co.jp"'}:
+uv run utilities/terminal.py
 ```
 
-## Specialized subagents
-We can write specialized subagents to carry out special task, for example, searching the internet.
-```bash
-➡ bro, look up the internet for today's top news in Tokyo.
-=========
-
-🔧 task => {'description': "Search the web for today's top news in Tokyo, Japan. Use Tavily search to find the latest breaking news, major stories, and headlines from Tokyo today. Return a concise summary of the top 5-7 news stories with brief descriptions and sources.", 'subagent_type': 'researcher'}:
-😱😱😱 Subagent => researcher (status: started):
-=========
-I'll search for today's top news in Tokyo, Japan using multiple queries to get comprehensive coverage.
-🔧 search_web => {'query': 'Tokyo Japan top news today 2025'}:
-🔧 search_web => {'query': 'Tokyo breaking news today headlines'}:
-
-=========
-Here is a concise summary of today's top news stories from Tokyo, Japan:
----
-## 🗞️ Top News in Tokyo — May 30, 2026
-### 1. 🏪 Ginza Mall Spraying Incident Leaves Dozens Injured
-A man sprayed an unidentified substance (believed to be pepper spray) inside the **Ginza Six** luxury shopping complex in Tokyo's upscale Ginza district on May 25. Around **20–26 people** were taken to hospitals complaining of burning throats and breathing discomfort. Emergency crews in hazmat suits responded, and the suspect fled the scene. Police are investigating.
-- **Sources:** [CBS News](https://www.cbsnews.com/news/japan-tokyo-spraying-wounded-mall-luxury), [Euronews](https://www.euronews.com/video/2026/05/25/panic-at-tokyo-luxury-mall-after-man-sprays-unidentified-substance), [Kyodo News](https://english.kyodonews.net/articles/-/77004)
-
-### 2. 📉 Japan's Population Falls by Record 3.09 Million (2025 Census)
-Japan's population dropped to **123,049,524** as of October 2025 — a record decline of **3.09 million** (2.5%) over five years. Only **Tokyo** (+199,000) and **Okinawa** (+1,000) saw population growth. Japan is now the **12th most populous country**, down from 11th.
-- **Sources:** .....
-```
-
-## CI/CD 
-```bash
-➡ great, push to origin main
-
-=========
-
-🔧 execute Top level Tool Calling
-=> {'command': 'cd /Users/deepesh/Desktop/github-projects/rogue-ai && ssh-add ~/.ssh/smilesgit && git push origin main'}:
-
-=========
-🔧 execute Top level Tool Calling
-=> {'command': 'cd /Users/deepesh/Desktop/github-projects/rogue-ai && eval "$(ssh-agent -s)" && ssh-add ~/.ssh/smilesgit && git push origin main'}:
-
-=========
-Pushed to `origin main` successfully. Both commits are up on Bitbucket.
-```
-
-## Loading SKILLS before coding: eg: REACT, LangChain, FastAPI, etc.
-```bash
-Want me to refactor `main.py` to add a `worker` subagent with the shell backend for heavy lifting?
-
-➡ ya, exactly.
-
-=========
-Let me read the relevant skill file first to make sure I'm following the right patterns.
-
-🔧 read_file Top level Tool Calling
-=> {'file_path': '/Users/deepesh/Desktop/smiles-projects/rogue-ai/.agents/skills/deep-agents-core/SKILL.md', 'limit': 1000}:
-
-=========
-Now let me check if subagents can have their own backend:
-
-🔧 grep Top level Tool Calling
-=> {'pattern': 'backend', 'path': '/Users/deepesh/Desktop/smiles-projects/rogue-ai/.agents/skills/deep-agents-core', 'output_mode': 'content'}:
-```
+This agent generates Python code for file operations, executes it, verifies the output against the request, and retries up to 3 times if verification fails.
 
 **Venomous Autonomous エチ**
