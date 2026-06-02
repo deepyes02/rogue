@@ -1,7 +1,7 @@
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
-This project is indexed by GitNexus as **junior-software-developer** (224 symbols, 350 relationships, 2 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
+This project is indexed by GitNexus as **rogue-ai** (199 symbols, 334 relationships, 2 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
 
 > If any GitNexus tool warns the index is stale, run `npx gitnexus analyze` in terminal first.
 
@@ -24,10 +24,10 @@ This project is indexed by GitNexus as **junior-software-developer** (224 symbol
 
 | Resource | Use for |
 |----------|---------|
-| `gitnexus://repo/junior-software-developer/context` | Codebase overview, check index freshness |
-| `gitnexus://repo/junior-software-developer/clusters` | All functional areas |
-| `gitnexus://repo/junior-software-developer/processes` | All execution flows |
-| `gitnexus://repo/junior-software-developer/process/{name}` | Step-by-step execution trace |
+| `gitnexus://repo/rogue-ai/context` | Codebase overview, check index freshness |
+| `gitnexus://repo/rogue-ai/clusters` | All functional areas |
+| `gitnexus://repo/rogue-ai/processes` | All execution flows |
+| `gitnexus://repo/rogue-ai/process/{name}` | Step-by-step execution trace |
 
 ## CLI
 
