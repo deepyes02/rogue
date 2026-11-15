@@ -2,6 +2,7 @@
 
 import asyncio
 import os
+import signal
 import sys
 import warnings
 
@@ -224,10 +225,26 @@ async def run_agent_loop():
         close_checkpointer_sync()
 
 
+def _handle_sigint(signum, frame):
+    """Raise KeyboardInterrupt immediately on SIGINT.
+
+    asyncio.run() installs a cancel-based SIGINT handler that swallows the
+    first Ctrl+C (it cancels the running task but `input()` is a blocking
+    synchronous call, so the cancellation is never processed until input
+    returns). Pre-installing our own non-default handler stops asyncio.run()
+    from replacing it, so a single Ctrl+C raises KeyboardInterrupt right away.
+    """
+    raise KeyboardInterrupt()
+
+
 if __name__ == "__main__":
+    # Install before asyncio.run() so it does not swap in its cancel-based
+    # handler (it only does so when SIGINT is still the default handler).
+    signal.signal(signal.SIGINT, _handle_sigint)
     try:
         asyncio.run(run_agent_loop())
     except KeyboardInterrupt:
-        # asyncio.run() re-raises KeyboardInterrupt when a single Ctrl+C cancels
-        # the main task. Suppress it for a clean, traceback-free exit.
+        # Suppress the traceback for a clean, immediate exit.
         pass
+    finally:
+        signal.signal(signal.SIGINT, signal.default_int_handler)
