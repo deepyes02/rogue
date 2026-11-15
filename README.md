@@ -91,7 +91,6 @@ Type a natural language request and the agent will plan, execute, and verify it.
 |----------|-------------------------------|---------|-------|
 | **OpenAI** | `https://api.openai.com/v1` | `gpt-4o` | Requires `OPEN_AI_COMPATIBLE_API_KEY` |
 | **DeepSeek** | `https://api.deepseek.com/v1` | `deepseek-chat` | Triggers DeepSeek-specific path |
-| **Google Gemini** | — | `gemini-2.0-flash` | Requires `GOOGLE_AI_STUDIO_KEY` (not OpenAI-compatible) |
 | **Qwen (DashScope)** | `https://dashscope-intl.aliyuncs.com/compatible-mode/v1` | `qwen-max` | Requires `OPEN_AI_COMPATIBLE_API_KEY` |
 | **Ollama (local)** | `http://localhost:11434/v1` | `llama3` or `qwen2.5-coder:latest` | Requires `OPEN_AI_COMPATIBLE_API_KEY` (can be any value, e.g. `ollama`) |
 
@@ -162,7 +161,7 @@ rogue-ai/
 ├── .agents/skills/          # On-demand skill files loaded at runtime
 ├── .claude/skills/          # Claude Code integration skills (GitNexus)
 ├── tests/
-│   └── test_load_model.py   # load_model() tests (DeepSeek, Gemini, fallback)
+│   └── test_load_model.py   # load_model() tests (DeepSeek, fallback)
 └── MEMORY.md                # Agent persistent memory
 ```
 

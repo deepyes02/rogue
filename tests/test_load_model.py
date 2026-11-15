@@ -33,7 +33,6 @@ class TestDeepSeekPath:
         monkeypatch.setenv("MODEL", "deepseek-chat")
         monkeypatch.setenv("OPEN_AI_COMPATIBLE_API_KEY", "ds-key")
         monkeypatch.setenv("OPEN_AI_COMPATIBLE_BASE_URL", "https://api.deepseek.com/v1")
-        monkeypatch.delenv("GOOGLE_AI_STUDIO_KEY", raising=False)
         model = load_model()
         assert model.__class__.__name__ == "ChatOpenAI"
 
@@ -43,7 +42,6 @@ class TestDeepSeekPath:
         monkeypatch.setenv("OPEN_AI_COMPATIBLE_API_KEY", "ds-key")
         monkeypatch.setenv("OPEN_AI_COMPATIBLE_BASE_URL", "https://api.deepseek.com/v1")
         monkeypatch.setenv("MAX_TOKENS", "8192")
-        monkeypatch.delenv("GOOGLE_AI_STUDIO_KEY", raising=False)
         model = load_model()
       
 
@@ -53,7 +51,6 @@ class TestDeepSeekPath:
         monkeypatch.setenv("MODEL", "deepseek-chat")
         monkeypatch.setenv("OPEN_AI_COMPATIBLE_API_KEY", "ds-key")
         monkeypatch.setenv("OPEN_AI_COMPATIBLE_BASE_URL", "https://api.deepseek.com/v1")
-        monkeypatch.delenv("GOOGLE_AI_STUDIO_KEY", raising=False)
         model = load_model()
         assert model.max_tokens == 4096
 
@@ -61,7 +58,6 @@ class TestDeepSeekPath:
         """DeepSeek model falls through when OPEN_AI_COMPATIBLE_API_KEY is not set."""
         monkeypatch.setenv("MODEL", "deepseek-chat")
         monkeypatch.delenv("OPEN_AI_COMPATIBLE_API_KEY", raising=False)
-        monkeypatch.delenv("GOOGLE_AI_STUDIO_KEY", raising=False)
         model = load_model()
         # Falls to default path — ChatOpenAI with "EMPTY" key
         assert model.__class__.__name__ == "ChatOpenAI"
@@ -71,62 +67,9 @@ class TestDeepSeekPath:
         monkeypatch.setenv("MODEL", "deepseek-v2")
         monkeypatch.setenv("OPEN_AI_COMPATIBLE_API_KEY", "ds-key")
         monkeypatch.setenv("OPEN_AI_COMPATIBLE_BASE_URL", "https://api.deepseek.com/v1")
-        monkeypatch.delenv("GOOGLE_AI_STUDIO_KEY", raising=False)
         model = load_model()
         assert model.__class__.__name__ == "ChatOpenAI"
         assert model.model_name == "deepseek-v2"
-
-
-# =============================================================================
-# Gemini path
-# =============================================================================
-
-class TestGeminiPath:
-    """load_model() when model starts with 'gemini' and Google API key is set."""
-
-    def test_gemini_returns_google_genai(self, monkeypatch : pytest.MonkeyPatch):
-        """Gemini model returns a ChatGoogleGenerativeAI instance."""
-        monkeypatch.setenv("MODEL", "gemini-2.0-flash")
-        monkeypatch.setenv("GOOGLE_AI_STUDIO_KEY", "g-key")
-        model = load_model()
-        assert model.__class__.__name__ == "ChatGoogleGenerativeAI"
-
-    def test_gemini_passes_correct_params(self, monkeypatch : pytest.MonkeyPatch):
-        """Gemini path passes model, google_api_key, temperature, max_output_tokens."""
-        monkeypatch.setenv("MODEL", "gemini-2.0-flash")
-        monkeypatch.setenv("GOOGLE_AI_STUDIO_KEY", "g-key")
-        monkeypatch.setenv("MAX_TOKENS", "2048")
-        model = load_model()
-        assert model.model == "gemini-2.0-flash"
-        assert model.google_api_key == SecretStr("g-key")
-        assert model.temperature == 0.2
-        assert model.max_output_tokens == 2048
-
-    def test_gemini_default_max_tokens(self, monkeypatch : pytest.MonkeyPatch):
-        """Gemini path uses default 4096 when MAX_TOKENS is not set."""
-        monkeypatch.delenv("MAX_TOKENS", raising=False)
-        monkeypatch.setenv("MODEL", "gemini-2.0-flash")
-        monkeypatch.setenv("GOOGLE_AI_STUDIO_KEY", "g-key")
-        model = load_model()
-        assert model.max_output_tokens == 4096
-
-    def test_gemini_ignored_when_no_api_key(self, monkeypatch : pytest.MonkeyPatch):
-        """Gemini model falls through when GOOGLE_AI_STUDIO_KEY is not set."""
-        monkeypatch.setenv("MODEL", "gemini-2.0-flash")
-        monkeypatch.delenv("GOOGLE_AI_STUDIO_KEY", raising=False)
-        monkeypatch.delenv("OPEN_AI_COMPATIBLE_API_KEY", raising=False)
-        model = load_model()
-        # Falls to default path
-        assert model.__class__.__name__ == "ChatOpenAI"
-
-    def test_gemini_ignored_when_model_does_not_start_with_gemini(self, monkeypatch : pytest.MonkeyPatch):
-        """Model named 'not-gemini' does NOT trigger Gemini path even with key set."""
-        monkeypatch.setenv("MODEL", "not-gemini")
-        monkeypatch.setenv("GOOGLE_AI_STUDIO_KEY", "g-key")
-        monkeypatch.delenv("OPEN_AI_COMPATIBLE_API_KEY", raising=False)
-        model = load_model()
-        # Falls to default path
-        assert model.__class__.__name__ == "ChatOpenAI"
 
 
 # =============================================================================
@@ -139,7 +82,6 @@ class TestDefaultPath:
     def test_default_returns_chat_openai(self, monkeypatch : pytest.MonkeyPatch):
         """Default path returns a ChatOpenAI instance."""
         monkeypatch.setenv("MODEL", "qwen2.5-coder:latest")
-        monkeypatch.delenv("GOOGLE_AI_STUDIO_KEY", raising=False)
         monkeypatch.delenv("OPEN_AI_COMPATIBLE_API_KEY", raising=False)
         model = load_model()
         assert model.__class__.__name__ == "ChatOpenAI"
@@ -150,7 +92,6 @@ class TestDefaultPath:
         monkeypatch.setenv("OPEN_AI_COMPATIBLE_BASE_URL", "http://localhost:11434/v1")
         monkeypatch.setenv("OPEN_AI_COMPATIBLE_API_KEY", "ollama-key")
         monkeypatch.setenv("MAX_TOKENS", "2048")
-        monkeypatch.delenv("GOOGLE_AI_STUDIO_KEY", raising=False)
         model = load_model()
         assert model.openai_api_base == "http://localhost:11434/v1"
         assert model.model_name == "qwen2.5-coder:latest"
@@ -165,7 +106,6 @@ class TestDefaultPath:
         """Default path uses 'EMPTY' as API key when OPEN_AI_COMPATIBLE_API_KEY is not set."""
         monkeypatch.setenv("MODEL", "qwen2.5-coder:latest")
         monkeypatch.delenv("OPEN_AI_COMPATIBLE_API_KEY", raising=False)
-        monkeypatch.delenv("GOOGLE_AI_STUDIO_KEY", raising=False)
         model = load_model()
         assert model.openai_api_key == SecretStr("EMPTY")
 
@@ -174,7 +114,6 @@ class TestDefaultPath:
         monkeypatch.setenv("MODEL", "qwen2.5-coder:latest")
         monkeypatch.delenv("OPEN_AI_COMPATIBLE_BASE_URL", raising=False)
         monkeypatch.delenv("OPEN_AI_COMPATIBLE_API_KEY", raising=False)
-        monkeypatch.delenv("GOOGLE_AI_STUDIO_KEY", raising=False)
         model = load_model()
         assert model.openai_api_base is None
 
@@ -183,7 +122,6 @@ class TestDefaultPath:
         monkeypatch.delenv("MAX_TOKENS", raising=False)
         monkeypatch.setenv("MODEL", "qwen2.5-coder:latest")
         monkeypatch.delenv("OPEN_AI_COMPATIBLE_API_KEY", raising=False)
-        monkeypatch.delenv("GOOGLE_AI_STUDIO_KEY", raising=False)
         model = load_model()
         assert model.max_tokens == 4096
 

@@ -128,9 +128,8 @@ def _validate_model_env() -> None:
     cryptic 401. This catches that common mistake up front.
     """
     has_openai_key = bool(os.environ.get("OPEN_AI_COMPATIBLE_API_KEY"))
-    has_google_key = bool(os.environ.get("GOOGLE_AI_STUDIO_KEY"))
 
-    if has_openai_key or has_google_key:
+    if has_openai_key:
         return
 
     print("⚠️  Rogue model configuration is missing from the shell environment.")
@@ -144,9 +143,6 @@ def _validate_model_env() -> None:
     print("        export OPEN_AI_COMPATIBLE_API_KEY=\"...\"")
     print("        export OPEN_AI_COMPATIBLE_BASE_URL=\"https://api.deepseek.com/v1\"")
     print("        export MODEL=\"deepseek-chat\"")
-    print("    Gemini:")
-    print("        export GOOGLE_AI_STUDIO_KEY=\"...\"")
-    print("        export MODEL=\"gemini-2.0-flash\"")
     sys.exit(1)
 
 
