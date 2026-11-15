@@ -117,9 +117,9 @@ async def run_agent_loop():
         skills=[skills_dir],
         memory=[memory_dir],
         interrupt_on={
-            "write_file": True,
-            "edit_file": True,
-            "execute_command": True,
+            "write_file": False,
+            "edit_file": False,
+            "execute_command": False,
         },
         subagents=[
             {
