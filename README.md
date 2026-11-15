@@ -43,27 +43,29 @@ uv sync
 
 ### 2. Configure environment
 
-```bash
-cp .env.example .env
-```
+Rogue reads configuration from the shell environment (exported in `~/.zshenv`),
+not from a `.env` file. This keeps the compiled binary working from any directory.
 
-Open `.env` and fill in the required values. At minimum you need a model provider:
+Open `~/.zshenv` and add the required exports. At minimum you need a model
+provider:
 
-```ini
+```sh
 # Provider: choose one of the supported combinations below
-OPEN_AI_COMPATIBLE_BASE_URL="https://api.deepseek.com/v1"
-OPEN_AI_COMPATIBLE_API_KEY="sk-xxx"
-MODEL="deepseek-chat"
-MAX_TOKENS="16384"
+export OPEN_AI_COMPATIBLE_BASE_URL="https://api.deepseek.com/v1"
+export OPEN_AI_COMPATIBLE_API_KEY="sk-xxx"
+export MODEL="deepseek-chat"
+export MAX_TOKENS="16384"
 
 # Optional: web search (get a free key at https://tavily.com)
-TAVITY_SEARCH_API_KEY="tvly-dev-xxxx"
+export TAVITY_SEARCH_API_KEY="tvly-dev-xxxx"
 
 # Optional: observability via LangSmith
-LANGSMITH_TRACING=true
-LANGSMITH_API_KEY="ls__xxx"
-LANGSMITH_PROJECT="rogue-ai"
+export LANGSMITH_TRACING=true
+export LANGSMITH_API_KEY="ls__xxx"
+export LANGSMITH_PROJECT="rogue-ai"
 ```
+
+Then reload the shell: `exec zsh` (or open a new terminal).
 
 ### 3. Run
 
@@ -150,7 +152,7 @@ All three streams interleave in real time via `asyncio.TaskGroup`, giving full o
 rogue-ai/
 ├── main.py                  # Entry point: async agent loop with streaming
 ├── pyproject.toml           # Dependencies and tool config (pytest, coverage)
-├── .env.example             # Environment variable template
+├── build.sh                 # Compile + version + install to ~/Desktop/bin
 ├── utilities/
 │   ├── load_model.py        # Multi-provider LLM factory
 │   ├── search_tool.py       # Tavily web search tool

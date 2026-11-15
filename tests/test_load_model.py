@@ -8,17 +8,17 @@ from utilities.load_model import load_model
 
 
 # =============================================================================
-# dotenv is loaded at program entry point (main.py), not in this module
+# Environment variables come from the shell (~/.zshenv), not from dotenv.
 # =============================================================================
 
 class TestDotenvLoading:
-    """dotenv.load_dotenv() is called at program startup in main.py, not here."""
+    """Rogue no longer uses python-dotenv anywhere — env comes from ~/.zshenv."""
     def test_load_model_does_not_import_dotenv(self):
-        """load_model module no longer imports dotenv — it's loaded in main.py."""
+        """load_model reads os.environ directly and never imports dotenv."""
         import utilities.load_model as lm
         assert not hasattr(lm, "dotenv"), (
             "dotenv should not be imported in load_model.py. "
-            "It is loaded once in main.py via dotenv.load_dotenv()."
+            "Env vars are exported in ~/.zshenv and read via os.environ."
         )
 
 # =============================================================================
